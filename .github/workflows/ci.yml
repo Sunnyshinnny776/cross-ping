@@ -1,0 +1,58 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve repository line endings for gofmt
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Check formatting
+        run: |
+          files=$(gofmt -l .)
+          if [[ -n "$files" ]]; then
+            printf '%s\n' "$files"
+            exit 1
+          fi
+      - name: Vet production and test-tagged code
+        run: |
+          go vet ./...
+          go vet -tags crossping_test ./...
+      - name: Build production and test-tagged code
+        run: |
+          go build ./...
+          go test -tags crossping_test -run '^$' ./...
+      # The Windows job covers vet and builds. Its full test suite needs a prepared NTFS volume.
+      - name: Test production and test-tagged builds
+        if: runner.os != 'Windows'
+        run: |
+          go test -p 1 -count=1 -race ./...
+          go test -p 1 -count=1 -race -tags crossping_test ./...
+      - name: Verify npm release packages and offline install
+        if: runner.os == 'Linux'
+        env:
+          npm_config_offline: 'true'
+          npm_config_ignore_scripts: 'true'
+          npm_config_cache: ${{ runner.temp }}/pack-cache
+        run: |
+          version=$(node -p "require('./npm/cross-ping/package.json').version")
+          scripts/build-release.sh "$version" "$RUNNER_TEMP/archives"
+          python3 npm/pack.py "$RUNNER_TEMP/archives" "$RUNNER_TEMP/packages"
+          python3 npm/verify-install.py "$RUNNER_TEMP/packages"

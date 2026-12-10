@@ -1,0 +1,26 @@
+{
+  "name": "cross-ping",
+  "version": "0.1.0",
+  "description": "Send messages between coding-agent sessions.",
+  "license": "Apache-2.0",
+  "repository": "github:Sunnyshinnny776/cross-ping",
+  "bin": {
+    "cross-ping": "bin/cross-ping.cjs",
+    "crossping": "bin/cross-ping.cjs"
+  },
+  "files": [
+    "bin/cross-ping.cjs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "optionalDependencies": {
+    "cross-ping-darwin-x64": "0.1.0",
+    "cross-ping-darwin-arm64": "0.1.0",
+    "cross-ping-linux-x64": "0.1.0",
+    "cross-ping-linux-arm64": "0.1.0",
+    "cross-ping-win32-x64": "0.1.0",
+    "cross-ping-win32-arm64": "0.1.0"
+  }
+}
