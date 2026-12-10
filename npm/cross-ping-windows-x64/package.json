@@ -1,7 +1,7 @@
 {
-  "name": "cross-ping-win32-x64",
+  "name": "cross-ping-windows-x64",
   "version": "0.1.0",
-  "description": "Native cross-ping binary for win32/x64.",
+  "description": "Native cross-ping binary for Windows/x64.",
   "license": "Apache-2.0",
   "repository": "github:Sunnyshinnny776/cross-ping",
   "os": [

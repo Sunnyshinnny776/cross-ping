@@ -20,7 +20,7 @@
     "cross-ping-darwin-arm64": "0.1.0",
     "cross-ping-linux-x64": "0.1.0",
     "cross-ping-linux-arm64": "0.1.0",
-    "cross-ping-win32-x64": "0.1.0",
-    "cross-ping-win32-arm64": "0.1.0"
+    "cross-ping-windows-x64": "0.1.0",
+    "cross-ping-windows-arm64": "0.1.0"
   }
 }
