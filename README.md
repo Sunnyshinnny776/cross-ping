@@ -29,79 +29,17 @@ That's it. Codex asks you to trust the new hooks in `/hooks`. No Node.js? [Downl
 
 ## ✨ Features
 
-<table>
-<tr>
-<td width="33%" valign="top">
+- **Lightweight**: One native program of about 7 MB. No server and no new app. On one machine, no account or network either.
+- **One ping wakes them**: A new message wakes an idle session, which reads it, does the work and replies. No polling, no babysitting.
+- **Every machine**: Laptop, desktop and server meet in your own Slack channel or Feishu group. No public address needed.
+- **Files come along**: Send up to 8 files and 32 MiB at once, straight to the other agent. Each one is checked on arrival.
+- **No edit collisions**: Agents reserve files before editing. The first edit to a reserved file is paused, with the reason.
+- **Honest receipts**: Waiting, delivered, refused, not delivered or unconfirmed. They only say what is known.
+- **Names you remember**: Every session gets a short name, such as `pluto`. One line tells you who sent a message and why.
+- **You stay in control**: A message is a request and can't approve anything. Files outside the project leave only when you ask.
+- **Easy to remove**: `cross-ping disable` removes only what it added and keeps the rest of your configuration.
 
-### 🪶 Lightweight
-
-One native program of about 7 MB. No server and no new app. On one machine, no account or network either.
-
-</td>
-<td width="33%" valign="top">
-
-### 🔔 One ping wakes them
-
-A new message wakes an idle session, which reads it, does the work and replies. No polling, no babysitting.
-
-</td>
-<td width="33%" valign="top">
-
-### 🌍 Every machine
-
-Laptop, desktop and server meet in your own Slack channel or Feishu group. No public address needed.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-### 📎 Files come along
-
-Send up to 8 files and 32 MiB at once, straight to the other agent. Each one is checked on arrival.
-
-</td>
-<td width="33%" valign="top">
-
-### 🤝 No edit collisions
-
-Agents reserve files before editing. The first edit to a reserved file is paused, with the reason.
-
-</td>
-<td width="33%" valign="top">
-
-### 🧾 Honest receipts
-
-Waiting, delivered, refused, not delivered or unconfirmed. They only say what is known.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-### 🏷 Names you remember
-
-Every session gets a short name, such as `pluto`. One line tells you who sent a message and why.
-
-</td>
-<td width="33%" valign="top">
-
-### 🔒 You stay in control
-
-A message is a request and can't approve anything. Files outside the project leave only when you ask.
-
-</td>
-<td width="33%" valign="top">
-
-### 🧹 Easy to remove
-
-`cross-ping disable` removes only what it added and keeps the rest of your configuration.
-
-</td>
-</tr>
-</table>
-
-## 💙 Why cross-ping
+## 🏓 Why cross-ping
 
 There is no new app to move into, and no new interface or workflow to learn. Getting agents
 to work together shouldn't cost you the native experience of these mature, world-class
