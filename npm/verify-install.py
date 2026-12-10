@@ -247,7 +247,7 @@ def verify(packages):
         def modules(prefix):
             return prefix / "node_modules" if platform == "win32" else prefix / "lib/node_modules"
 
-        native_name = f"cross-ping-{platform}-{cpu}"
+        native_name = f"cross-ping-{'windows' if platform == 'win32' else platform}-{cpu}"
         native_file = "cross-ping.exe" if platform == "win32" else "cross-ping"
         (native,) = modules(prefix).glob("**/" + native_name + "/bin/" + native_file)
         for package in (modules(prefix) / "cross-ping", native.parent.parent):

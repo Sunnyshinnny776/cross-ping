@@ -58,7 +58,7 @@ def pack(archives, output):
     require(not output.exists(), f"output already exists: {output}")
     main = json.loads((ROOT / "cross-ping/package.json").read_text())
     version = main["version"]
-    expected_deps = {f"cross-ping-{os}-{cpu}": version for os, cpu, _, _ in TARGETS}
+    expected_deps = {f"cross-ping-{goos}-{cpu}": version for _, cpu, goos, _ in TARGETS}
     require(
         main["optionalDependencies"] == expected_deps, "optional dependencies must pin all six targets"
     )
@@ -96,9 +96,9 @@ def pack(archives, output):
                     shutil.copyfile(ROOT.parent / readme, pkg / readme)
                 allowed = {"package.json", *NOTICES, "README.md", "README.zh-CN.md", binpath}
             else:
-                os, cpu = name.split("-")[-2:]
+                goos, cpu = name.split("-")[-2:]
+                os = "win32" if goos == "windows" else goos
                 require(manifest["os"] == [os] and manifest["cpu"] == [cpu], f"wrong platform: {name}")
-                goos = "windows" if os == "win32" else os
                 goarch = "amd64" if cpu == "x64" else cpu
                 binary = "cross-ping.exe" if os == "win32" else "cross-ping"
                 binpath = "bin/" + binary

@@ -9,7 +9,8 @@ const path = require('node:path');
 const { optionalDependencies } = require('../package.json');
 
 const target = process.platform + '/' + process.arch;
-const name = 'cross-ping-' + process.platform + '-' + process.arch;
+const system = process.platform === 'win32' ? 'windows' : process.platform;
+const name = 'cross-ping-' + system + '-' + process.arch;
 if (!optionalDependencies[name]) {
   console.error('Unsupported platform: ' + target + '.');
   process.exit(1);
