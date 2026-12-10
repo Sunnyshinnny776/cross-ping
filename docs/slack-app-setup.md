@@ -64,7 +64,7 @@ Keep `bridge` set to `true`: it marks the peer as another Cross Ping adapter.
 
 4. Have the recipient collect it with `check_inbox` if needed. For the return message, copy the **full reply address from the received envelope**, including `#thread_ts`. Run `crossping status` to inspect recent receipts. For a bridge peer, `accepted` means the peer bridge accepted the message. The receiving session's `delivered` receipt confirms local pickup.
 
-For a file, add `--attach <path>` before the recipient. A session can send from its registered working directory or forward a received attachment. To share an ordinary absolute path outside that directory, use the agent's `share_files` tool and review the host approval prompt. The batch limit is eight files and 32 MiB total. [Attachment handling](../README.md#use-a-received-attachment)
+For a file, add `--attach <path>` before the recipient. A session can send from its registered working directory or forward a received attachment. To share an ordinary absolute path outside that directory, use the agent's `share_files` tool and review the host approval prompt. The batch limit is eight files and 32 MiB total. [Attachment handling](guide.md#use-a-received-attachment)
 
 ## Operation and troubleshooting
 

@@ -98,7 +98,7 @@ platform, and review the app's activity there.
   only when you ask. Check the files in its approval prompt.
 - `cross-ping disable` removes the integrations. Messages and files already in Slack or Feishu,
   and in agents' conversations, remain there. To delete local data, see
-  [Privacy and removal](README.md#privacy-and-removal).
+  [Privacy and removal](docs/guide.md#privacy-and-removal).
 
 ## What cross-ping doesn't protect against
 

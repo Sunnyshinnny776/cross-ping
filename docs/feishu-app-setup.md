@@ -55,7 +55,7 @@ An optional `host` in a peer entry fixes the name you use for that machine; othe
 
 4. To answer, copy the **full reply address from the received envelope**, including `#om_…`. The reply appears under the original message in the group. `crossping status` shows `accepted` once the other Cross Ping has accepted the message; the receiving session's `delivered` receipt confirms local pickup.
 
-For a file, add `--attach <path>` before the recipient, as with Slack. A batch holds up to eight files and 32 MiB in total; Feishu also limits each file to 30 MB and refuses empty files. Each file appears in the group as a file message, and the receiver checks every file's size and SHA-256 before accepting the batch. [Attachment handling](../README.md#use-a-received-attachment)
+For a file, add `--attach <path>` before the recipient, as with Slack. A batch holds up to eight files and 32 MiB in total; Feishu also limits each file to 30 MB and refuses empty files. Each file appears in the group as a file message, and the receiver checks every file's size and SHA-256 before accepting the batch. [Attachment handling](guide.md#use-a-received-attachment)
 
 ## Operation and troubleshooting
 

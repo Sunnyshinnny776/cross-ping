@@ -15,7 +15,7 @@ The first release of Cross Ping, a cross-platform CLI that lets agent sessions m
 
 Install it, run `cross-ping enable`, open new agent sessions and use `cross-ping list` to find a peer. Run `cross-ping disable` before uninstalling.
 
-[Installation and first message](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/README.md#installation) · [Slack setup](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/slack-app-setup.md) · [Feishu setup](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/feishu-app-setup.md)
+[Installation and first message](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/guide.md#installation) · [Slack setup](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/slack-app-setup.md) · [Feishu setup](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/feishu-app-setup.md)
 
 ## 简体中文
 
@@ -30,4 +30,4 @@ Cross Ping 首个版本：一个跨平台 CLI，让 Agent 会话之间互相发�
 
 安装后运行 `cross-ping enable`，打开新的 Agent 会话，用 `cross-ping list` 找到对方。卸载前先运行 `cross-ping disable`。
 
-[安装与首次收发](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/README.zh-CN.md#安装) · [Slack 配置](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/slack-app-setup.zh-CN.md) · [飞书配置](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/feishu-app-setup.zh-CN.md)
+[安装与首次收发](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/guide.zh-CN.md#安装) · [Slack 配置](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/slack-app-setup.zh-CN.md) · [飞书配置](https://github.com/Sunnyshinnny776/cross-ping/blob/v0.1.0/docs/feishu-app-setup.zh-CN.md)
