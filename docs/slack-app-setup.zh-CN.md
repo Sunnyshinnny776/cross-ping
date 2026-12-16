@@ -17,9 +17,11 @@
 | 私有 | `groups:history` | [`message.groups`](https://docs.slack.dev/reference/events/message.groups/) |
 | 公开 | `channels:history` | [`message.channels`](https://docs.slack.dev/reference/events/message.channels/) |
 
-## 2. 配置两台设备
+## 2. 交互式配置（推荐）
 
-在每台设备的终端运行 **`cross-ping slack setup`**（npm 安装也可用 `crossping slack setup`）。向导只配置 Slack。需要接入本机 Agent 时，另行运行 `crossping enable`。
+每台设备任选一种方式。可以跟随向导，也可以跳过向导，直接[手动配置 JSON](#3-手动配置-json)。
+
+在终端运行 **`cross-ping slack setup`**。下文命令中的 `crossping` 是 npm 安装提供的别名，使用原生程序时请改用 `cross-ping`。
 
 [![两端分别运行 Slack 配置向导。默认使用专用频道自动发现，也可指定固定对端。核对配置，保存后验证双向收发。](images/slack-setup.zh-CN.svg)](images/slack-setup.zh-CN.svg)
 
@@ -36,7 +38,54 @@
 
 如果配置文件是符号链接，向导会退出并保留链接和目标文件。可以继续手动管理，或使用独立的私有 `CROSS_PING_HOME`。
 
-## 3. 验证双向收发
+## 3. 手动配置 JSON
+
+**本节可选。** 已用向导保存配置的用户可以直接跳到[双向验证](#4-双向验证)，无需再编辑文件。
+
+手动配置时，在每台设备上创建或编辑 `~/.cross-ping/slack.json`（Windows 为 `%USERPROFILE%\.cross-ping\slack.json`）。如果设置了 `CROSS_PING_HOME`，请将 `slack.json` 放在该目录下。
+
+用 UTF-8（无 BOM）保存。文件中的凭据是明文，请勿提交到仓库或发给他人。macOS 和 Linux 上，文件须归当前用户所有，权限为 `0600`（默认路径可用 `chmod 600 ~/.cross-ping/slack.json`）。Windows 上请使用本地 NTFS 私有目录，确保其他普通用户无权读取。
+
+**自动发现。** 将 `app_token` 和 `bot_token` 替换为本机 App 的 App Token 和 Bot User OAuth Token。两台设备填写同一个专用频道 ID，`discovery.name` 分别用不同的本机别名，例如 `laptop` 和 `server`。
+
+```json
+{
+  "enabled": false,
+  "app_token": "xapp-REPLACE-ME",
+  "bot_token": "xoxb-REPLACE-ME",
+  "discovery": {
+    "channel": "C0123456789",
+    "name": "laptop"
+  }
+}
+```
+
+**固定配对。** 如果只连接指定的对端，改用下面这份配置。令牌仍属于本机 App。`agents` 中填写对方的小写别名、共享频道 ID，以及对方 App 的 `bot_id` 和 `user_id`。对方可用自己的 Bot Token 调用 [Slack auth.test](https://docs.slack.dev/reference/methods/auth.test/) 获取这两个 ID。双方只交换 ID。对方也运行 Cross Ping 时，将 `bridge` 设为 `true`。
+
+```json
+{
+  "enabled": false,
+  "app_token": "xapp-REPLACE-ME",
+  "bot_token": "xoxb-REPLACE-ME",
+  "agents": [
+    {
+      "name": "server",
+      "channel": "C0123456789",
+      "bot_id": "B0123456789",
+      "user_id": "U0123456789",
+      "bridge": true
+    }
+  ]
+}
+```
+
+**也可通过环境变量提供令牌。** 程序逐项读取 `app_token` 和 `bot_token`。非空文件值优先，省略或留空的字段分别读取 `SLACK_APP_TOKEN` 和 `SLACK_BOT_TOKEN`。请确保 worker 能读取所需变量，自动启动时宿主也要能读取。
+
+示例中的 `"enabled": false` 表示手动启动。改为 `true` 后，后续 Agent 会话启动时可自动拉起 worker。修改已有配置后，如果 worker 正在运行，先执行 `crossping slack stop`，再按下节步骤启动。
+
+## 4. 双向验证
+
+两种配置方式都需要在每台设备上启用 Cross Ping。尚未接入本机 Agent 时，先运行 `crossping enable`。
 
 1. 两端分别运行 `crossping slack start` 和 `crossping slack status`，等到显示 `connected (pid …)`。每台设备各打开一个受支持的 agent 新会话，让它注册到本机。
 2. 运行 `crossping list`，复制对方完整的 `host/name [ref]` 地址。本机有多个会话时，也复制发件会话的 `name [ref]`。
@@ -58,4 +107,4 @@
 | 已连接但看不到远端会话 | 两端分别核对频道 ID、两个 App 的频道成员身份、历史记录权限和事件订阅。对端保持一个已注册会话在线，等待目录刷新。 |
 | 文字可发，附件失败 | 确认两个 App 都有两项文件权限，更改后重新安装。检查回执原因及文件大小。 |
 | 连接中断 | worker 会重试。用 `crossping slack status` 观察是否回到 `connected`。重发前先看原回执；`unconfirmed` 表示消息可能已送达。要延续原线程，请继续使用原信封的回信地址。 |
-| 停止并改为手动启动 | 运行 `crossping slack setup`，自动启动选 **n** 并保存，再运行 `crossping slack stop`。为 `true` 时，后续 SessionStart 可以重新拉起 worker。手动启动仍要求已执行全局 `crossping enable`。 |
+| 停止并改为手动启动 | 在向导中关闭自动启动并保存，或手动将 `enabled` 设为 `false`，再运行 `crossping slack stop`。为 `true` 时，后续 SessionStart 可以重新拉起 worker。手动启动仍要求已执行全局 `crossping enable`。 |
