@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="929" viewBox="0 0 960 929" role="img" aria-labelledby="title desc">
+<title id="title">Slack setup</title>
+<desc id="desc">Run setup on both machines. Discover peers in a dedicated channel or specify fixed peers. Review, save and test a reply.</desc>
+<defs><clipPath id="top"><rect width="960" height="226" rx="32"/></clipPath></defs>
+<rect x="0" y="0" width="960" height="929" rx="32" fill="#FEF1CF"/>
+<g clip-path="url(#top)">
+<circle cx="728" cy="78" r="208" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="158" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="115" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="76" fill="#F6BD54" opacity=".10"/>
+</g>
+<g transform="translate(42 23) scale(.273)"><path d="M42 63A25 25 0 1 0 42 97M70 55V105M70 81C70 65 79 55 93 55M115 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M225 63C221 57.5 216 55 208 55C198 55 192 59.5 192 67C192 75.5 199 78 208 80C218 82 226 84.5 226 93C226 100.5 219 105 209 105C200 105 194 102 190 96M285 63C281 57.5 276 55 268 55C258 55 252 59.5 252 67C252 75.5 259 78 268 80C278 82 286 84.5 286 93C286 100.5 279 105 269 105C260 105 254 102 250 96M312 80H332M358 55V132M358 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M435 55V105M463 55V105M463 80C463 65 472 55 485 55C499 55 507 64 507 79V105M534 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M584 55V108C584 124 574 132 559 132C549 132 542 129 537 122" fill="none" stroke="#0032A8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="435" cy="29" r="10.5" fill="#FC3B7F"/></g>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="44" y="122" font-size="54" font-weight="750" text-anchor="start" fill="#0032A8">Slack setup</text>
+<g transform="translate(728 78)">
+<path d="M-95 0H-46 M46 0H95" stroke="#0032A8" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>
+<g transform="translate(-31 -31) scale(.3875)"><g fill="none" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22 50 80 12 138" stroke="#0032A8"/><path d="M148 22 110 80 148 138" stroke="#FC3B7F"/></g><circle cx="80" cy="80" r="15" fill="#0032A8"/></g>
+<rect x="-179" y="-31" width="76" height="54" rx="7" fill="#0032A8"/>
+<rect x="-174" y="-26" width="66" height="44" rx="3" fill="#FFFCF5"/>
+<path d="M-187 30H-95" fill="none" stroke="#0032A8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-155 -12l8 8-8 8" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-140 4h12" fill="none" stroke="#FC3B7F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="105" y="-32" width="68" height="29" rx="7" fill="#0032A8"/>
+<circle cx="118" cy="-17.5" r="4" fill="#FEF1CF"/>
+<path d="M134 -17.5h25" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="105" y="3" width="68" height="29" rx="7" fill="#0032A8"/>
+<circle cx="118" cy="17.5" r="4" fill="#FC3B7F"/>
+<path d="M134 17.5h25" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="42" y="158" width="876" height="118" rx="24" fill="#FFFCF5"/>
+<path d="M76 188l10 11-10 11" fill="none" stroke="#FC3B7F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="103" y="208" font-size="30" font-weight="700" text-anchor="start" fill="#0032A8" font-family="Menlo, Consolas, monospace">cross-ping slack setup</text>
+<text x="884" y="206" font-size="21" font-weight="600" text-anchor="end" fill="#33496D">Run on both machines</text>
+<text x="75" y="249" font-size="24" font-weight="400" text-anchor="start" fill="#111E33">Enter the App Token and Bot Token (hidden), or use /env for either.</text>
+<path d="M480 276v17 M252 362v-13q0-18 18-18H690q18 0 18 18v13" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 353l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M700 353l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="295" y="302" width="370" height="54" rx="0" fill="#FEF1CF"/>
+<text x="480" y="340" font-size="27" font-weight="700" text-anchor="middle" fill="#0032A8">How will peers connect?</text>
+<rect x="42" y="378" width="420" height="192" rx="24" fill="#FFFCF5"/>
+<rect x="498" y="378" width="420" height="192" rx="24" fill="#FFFCF5"/>
+<circle cx="89" cy="424" r="5" fill="#FC3B7F"/>
+<path d="M80 415a13 13 0 0 0 0 18m18 0a13 13 0 0 0 0-18M74 409a21 21 0 0 0 0 30m30 0a21 21 0 0 0 0-30" fill="none" stroke="#0032A8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 423l8-8a9 9 0 0 1 13 13l-7 7 M550 425l-8 8a9 9 0 1 1-13-13l7-7" fill="none" stroke="#0032A8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M538 431l14-14" fill="none" stroke="#FC3B7F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="124" y="433" font-size="27" font-weight="700" text-anchor="start" fill="#0032A8">Discovery (default)</text>
+<text x="72" y="478" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">Press Enter. Use the same</text>
+<text x="72" y="510" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">dedicated channel ID on both</text>
+<text x="72" y="542" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">machines. Pick distinct aliases.</text>
+<text x="580" y="433" font-size="27" font-weight="700" text-anchor="start" fill="#0032A8">Fixed pairing</text>
+<text x="528" y="478" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">Enter n. Use a lowercase alias.</text>
+<text x="528" y="510" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">Enter the peer’s channel ID,</text>
+<text x="528" y="542" font-size="22" font-weight="400" text-anchor="start" fill="#111E33">bot_id and bot user_id.</text>
+<path d="M252 570v12q0 18 18 18H690q18 0 18-18v-12M480 600v27" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="480" cy="600" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="480" cy="600" r="6" fill="#FC3B7F"/>
+<path d="M472 618l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="642" width="876" height="141" rx="24" fill="#FFFCF5"/>
+<text x="480" y="685" font-size="23" font-weight="600" text-anchor="middle" fill="#111E33">Choose whether to start automatically. Review the channel and peers.</text>
+<path d="M72 707h816" fill="none" stroke="#E9DFC6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="74" y="754" font-size="23" font-weight="700" text-anchor="start" fill="#0032A8" font-family="Menlo, Consolas, monospace">Save configuration</text>
+<rect x="385" y="723" width="44" height="44" rx="11" fill="#0032A8"/>
+<text x="407" y="753" font-size="22" font-weight="700" text-anchor="middle" fill="#FEF1CF" font-family="Menlo, Consolas, monospace">y</text>
+<text x="442" y="753" font-size="20" font-weight="500" text-anchor="start" fill="#111E33">Save</text>
+<rect x="601" y="723" width="97" height="44" rx="11" fill="#E6ECFE"/>
+<text x="649" y="753" font-size="22" font-weight="700" text-anchor="middle" fill="#0032A8" font-family="Menlo, Consolas, monospace">Enter</text>
+<text x="711" y="753" font-size="20" font-weight="500" text-anchor="start" fill="#111E33">Cancel changes</text>
+<text x="45" y="838" font-size="25" font-weight="700" text-anchor="start" fill="#0032A8">After saving, verify both directions</text>
+<circle cx="55" cy="879" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="55" cy="879" r="6" fill="#FC3B7F"/>
+<text x="77" y="887" font-size="21" font-weight="600" text-anchor="start" fill="#111E33">Start, check status</text>
+<circle cx="365" cy="879" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="365" cy="879" r="6" fill="#FC3B7F"/>
+<text x="387" y="887" font-size="21" font-weight="600" text-anchor="start" fill="#111E33">Find the peer</text>
+<circle cx="650" cy="879" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="650" cy="879" r="6" fill="#FC3B7F"/>
+<text x="672" y="887" font-size="21" font-weight="600" text-anchor="start" fill="#111E33">Send and reply in thread</text>
+<path d="M289 879h33m-9-8 9 8-9 8" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M582 879h33m-9-8 9 8-9 8" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

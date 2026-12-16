@@ -21,6 +21,8 @@
 
 在每台设备的终端运行 **`cross-ping slack setup`**（npm 安装也可用 `crossping slack setup`）。向导只配置 Slack。需要接入本机 Agent 时，另行运行 `crossping enable`。
 
+[![两端分别运行 Slack 配置向导。默认使用专用频道自动发现，也可指定固定对端。核对配置，保存后验证双向收发。](images/slack-setup.zh-CN.svg)](images/slack-setup.zh-CN.svg)
+
 1. 按提示输入本机应用的 **App Token** 和 **Bot User OAuth Token**，输入时不回显。不要把令牌写在命令、聊天或日志里。也可以预先设置 `SLACK_APP_TOKEN` 或 `SLACK_BOT_TOKEN`，在对应提示处输入 `/env`。worker 和负责启动它的宿主都要能读取该变量。
 2. 按回车选择自动发现。两台设备填同一个专用频道 ID，分别取不同的别名，例如 `laptop` 和 `server`。只用自动发现时，跳过添加固定对端。
 3. 选择后续 Agent 会话启动时是否自动启动 worker。核对频道、别名和凭据来源，在 **Save configuration** 输入 **y** 保存。最后这一步直接回车会取消。

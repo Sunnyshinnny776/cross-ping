@@ -17,6 +17,8 @@ Each app must serve exactly one running Cross Ping worker. Feishu delivers each 
 
 Run **`cross-ping feishu setup`** in a terminal on each machine (`crossping feishu setup` also works with npm). Run `crossping enable` separately to install host integrations if needed.
 
+[![Run setup on both machines. Enter the other bot’s ID as seen by this app, or discover it by mentioning both bots. Review, save and test a reply.](images/feishu-setup.svg)](images/feishu-setup.svg)
+
 1. Enter this machine’s App ID and App Secret at the hidden prompts, then choose a unique device name. Never put credentials in commands, chats or logs. To use `FEISHU_APP_ID` or `FEISHU_APP_SECRET`, set it in the environment and enter `/env` at that prompt. The worker and the host starting it must inherit the variable.
 2. **If you know both IDs**, enter the group’s `chat_id` and the other bot’s `open_id` **as seen by this app**. Skip to step 4. Each app sees different IDs for the same bot. Never copy an ID from the other machine.
 3. **To find IDs**, leave an unknown ID blank and choose **y** to connect. Keep both terminals open. Once connected, save the long connection and event subscription in the console, publish permissions and add both bots to the group. Have a person send one message mentioning exactly the two bots. Confirm the group and the other bot on each machine only if they match your intended pair. A known group ID filters out other groups. If discovery times out after five minutes, check the subscription, permissions and network, then retry. Discovery uses the same exclusive connection as `crossping feishu discover`. Exit any other discovery or stop the existing worker with `crossping feishu stop` before retrying.

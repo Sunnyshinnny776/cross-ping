@@ -21,6 +21,8 @@ Use one Slack app per machine, installed in the same workspace. Both apps join o
 
 Run **`cross-ping slack setup`** in a terminal on each machine (`crossping slack setup` also works with npm). Setup writes the channel settings. Run `crossping enable` separately to install the local host integrations if needed.
 
+[![Run setup on both machines. Discover peers in a dedicated channel or specify fixed peers. Review, save and test a reply.](images/slack-setup.svg)](images/slack-setup.svg)
+
 1. Enter this app’s **App Token** and **Bot User OAuth Token** at the hidden prompts. Never paste them into a command, chat or log. To use `SLACK_APP_TOKEN` or `SLACK_BOT_TOKEN` instead, set it in the environment and enter `/env` for that prompt. The worker and any host starting it must inherit the variable.
 2. Press Enter for discovery. Enter the same dedicated channel ID on both machines and choose distinct aliases such as `laptop` and `server`. Skip fixed peers for discovery alone.
 3. Choose whether to start the worker automatically on future agent sessions. Review the channel, aliases and credential sources. Type **y** at **Save configuration** to save. Enter at this final prompt cancels.

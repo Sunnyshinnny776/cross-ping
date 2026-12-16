@@ -17,6 +17,8 @@
 
 在每台机器的终端运行 **`cross-ping feishu setup`**（npm 安装也可用 `crossping feishu setup`）。需要接入本机 Agent 时，另行运行 `crossping enable`。
 
+[![两端分别运行飞书配置向导。填写本应用看到的对端 ID，或通过长连接和群内双 @ 获取。核对配置，保存后验证双向收发。](images/feishu-setup.zh-CN.svg)](images/feishu-setup.zh-CN.svg)
+
 1. 输入本机应用的 App ID、App Secret，再取一个唯一的设备名。凭据输入时不回显，不要把凭据写在命令、聊天或日志里。也可以预先设置 `FEISHU_APP_ID` 或 `FEISHU_APP_SECRET`，在对应提示处输入 `/env`。worker 和启动它的宿主都要能读取该变量。
 2. **已知两个 ID 时**，填写群的 `chat_id` 和**本应用看到的对方机器人**的 `open_id`，跳到第 4 步。同一机器人在不同应用下的 ID 不同，不能从另一台机器照抄。
 3. **缺少 ID 时**，在未知的 ID 处留空，选择 **y** 连接。保持两端终端开启。连接成功后，在控制台保存长连接和事件订阅，发布权限，再将两个机器人加入专用群。由真人在同一条群消息里只 @ 这两个机器人。两端分别核对群和对方机器人，匹配后才确认。已填群 ID 时会过滤其他群。五分钟超时后请检查订阅、权限和网络再重试。向导与 `crossping feishu discover` 共用互斥机制。如果连接被占用，先退出其他探测，或用 `crossping feishu stop` 停止已有 worker 再重试。
