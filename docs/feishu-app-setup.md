@@ -8,40 +8,24 @@ Use one self-built Feishu app per machine, both in the same tenant and both adde
 
 1. In the [Feishu Open Platform](https://open.feishu.cn/app), create a self-built app for each machine with a device-specific name, and add the **Bot** capability.
 2. Under permissions, add `im:message.group_at_msg.include_bot:readonly` (group messages that mention the bot, including those sent by other bots), `im:message:send_as_bot` and, for files, `im:resource` (upload and download message files).
-3. Under events, choose to receive events through a **long connection** and add `im.message.receive_v1`. The console saves this choice only while a client is connected: complete step 2 below up to `crossping feishu discover`, keep it running, then save.
+3. Under events, choose to receive events through a **long connection** and add `im.message.receive_v1`. The console saves this choice only while a client is connected: start discovery in step 2 below, keep the terminal open, then save.
 4. Publish an app version so that the bot and its permissions take effect, and add both bots to the dedicated group. **Whenever you add a permission later, such as `im:resource`, publish a new app version again**; until then Feishu keeps refusing the new calls.
 
 Each app must serve exactly one running Cross Ping worker. Feishu delivers each event to only one of an app's connections, so two workers sharing an app would each miss messages.
 
 ## 2. Configure each machine
 
-Run `crossping enable` on each machine. In the Cross Ping home, create `feishu.json` (by default `~/.cross-ping/feishu.json` on macOS/Linux or `%USERPROFILE%\.cross-ping\feishu.json` on Windows; under `CROSS_PING_HOME` if you set it). On macOS/Linux create it with `umask 077` and check that it is yours with mode `0600`. On Windows keep it in your private Cross Ping directory.
+Run **`cross-ping feishu setup`** in a terminal on each machine (`crossping feishu setup` also works with npm). Run `crossping enable` separately to install host integrations if needed.
 
-Supply the app credentials as `FEISHU_APP_ID` and `FEISHU_APP_SECRET` to the process that starts the worker, or set `app_id` and `app_secret` in this private file. A nonempty JSON value takes precedence. Keep the secret out of source control, chat and logs.
+1. Enter this machine’s App ID and App Secret at the hidden prompts, then choose a unique device name. Never put credentials in commands, chats or logs. To use `FEISHU_APP_ID` or `FEISHU_APP_SECRET`, set it in the environment and enter `/env` at that prompt. The worker and the host starting it must inherit the variable.
+2. **If you know both IDs**, enter the group’s `chat_id` and the other bot’s `open_id` **as seen by this app**. Skip to step 4. Each app sees different IDs for the same bot. Never copy an ID from the other machine.
+3. **To find IDs**, leave an unknown ID blank and choose **y** to connect. Keep both terminals open. Once connected, save the long connection and event subscription in the console, publish permissions and add both bots to the group. Have a person send one message mentioning exactly the two bots. Confirm the group and the other bot on each machine only if they match your intended pair. A known group ID filters out other groups. If discovery times out after five minutes, check the subscription, permissions and network, then retry. Discovery uses the same exclusive connection as `crossping feishu discover`. Exit any other discovery or stop the existing worker with `crossping feishu stop` before retrying.
+4. Set an optional alias for the other device or press Enter to use its advertised name. Choose automatic startup for future agent sessions if wanted. Review the group, peers and credential sources. Type **y** at **Save configuration** to save. Enter at this final prompt cancels.
+5. Setup creates a private `feishu.json` under `CROSS_PING_HOME` (default `~/.cross-ping`, or `%USERPROFILE%\.cross-ping` on Windows). Typed credentials are stored in plain text. Environment values are never copied into the file. Use private local NTFS storage on Windows.
 
-### Find the IDs
+**Change or cancel.** Rerun setup. Enter keeps existing values. File credentials take precedence, so type a replacement or use `/env` to remove a file value. Use `/clear` to reset a peer alias or rediscover the group. Recheck all peers when changing apps or groups. Ctrl-C before saving preserves the original file. For concurrent changes or unfamiliar fields, check the file version and retry with a compatible CLI. Discovery does not save a partial configuration. A saved file does not confirm a worker connection. Check `crossping feishu status` and stop an existing worker before restarting it.
 
-A bot's `open_id` differs for every app that sees it, so each machine must learn the other bot's ID as its own app sees it:
-
-1. With only the credentials configured, run `crossping feishu discover` on both machines. Each prints `This app's bot open_id`.
-2. Have a person send one message in the group that mentions both bots.
-3. Each machine prints the group's `chat_id` and both mentions. The mention matching its own `open_id` is itself; the other one is the peer's `open_id` for this machine.
-4. Stop `discover` with Ctrl-C. It refuses to run while the worker runs, because the two would share the app's events.
-
-Then complete `feishu.json` on each machine, with the same `chat_id`, a distinct `host` per machine and the other bot's `open_id` as seen here:
-
-```json
-{
-  "enabled": true,
-  "chat_id": "oc_0123456789abcdef",
-  "host": "laptop",
-  "peers": [
-    {"open_id": "ou_0123456789abcdef"}
-  ]
-}
-```
-
-An optional `host` in a peer entry fixes the name you use for that machine; otherwise the name it advertises is used. Set it if two machines could advertise the same name: a peer that claims a name already in use is ignored.
+If the configuration is a symbolic link, setup leaves both the link and its target untouched. Continue managing it manually or use a separate private `CROSS_PING_HOME`.
 
 ## 3. Verify both directions
 
@@ -69,4 +53,4 @@ For a file, add `--attach <path>` before the recipient, as with Slack. A batch h
 | Files refused with `file_hash_mismatch` or `file_size_mismatch` | The downloaded bytes differ from what the sender declared. Send again; if it repeats, check for a proxy that alters downloads. |
 | Files refused with `file_transfer_failed` | The receiving machine could not download them for half an hour. Check its connection to Feishu, then send again. Other messages were not affected. |
 | Connection interrupted | The worker reconnects by itself. Check the original receipt before resending: `unconfirmed` means the message might have arrived. |
-| Stop until manually restarted | Set `enabled` to `false` in `feishu.json`, then run `crossping feishu stop`. With `true`, a later SessionStart can start the worker again. |
+| Stop until manually restarted | Run `crossping feishu setup`, answer **n** to automatic startup and save, then run `crossping feishu stop`. With `true`, a later SessionStart can start the worker again. |

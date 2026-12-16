@@ -37,7 +37,9 @@ var usage = `Usage: crossping <command> (also: cross-ping <command>)
   list                                                   List local sessions and remote (Slack/Feishu) recipients
   ` + sendUsage + `        Send a message to a session or reply in its bound thread
   attachments prune                                      Remove expired private attachment batches
+  slack setup                                            Configure Slack interactively in a terminal
   slack <start|stop|status|run>                          Manage the Slack adapter
+  feishu setup                                           Configure Feishu interactively in a terminal
   feishu <start|stop|status|run|discover>                Manage the Feishu adapter
   version                                                Show the version
   help                                                   Show this help`
@@ -113,6 +115,10 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 		if len(args) == 1 {
 			args = []string{strings.ToLower(args[0])}
 		}
+		if len(args) == 1 && args[0] == "setup" {
+			err = slack.Setup(ctx, in, out)
+			break
+		}
 		return slack.Command(ctx, args, out, diagnostics)
 	case "slack-auto":
 		if len(args) != 0 {
@@ -122,6 +128,10 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 	case "feishu":
 		if len(args) == 1 {
 			args = []string{strings.ToLower(args[0])}
+		}
+		if len(args) == 1 && args[0] == "setup" {
+			err = feishu.Setup(ctx, in, out)
+			break
 		}
 		return feishu.Command(ctx, args, out, diagnostics)
 	case "feishu-auto":

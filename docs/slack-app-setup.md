@@ -19,38 +19,20 @@ Use one Slack app per machine, installed in the same workspace. Both apps join o
 
 ## 2. Configure each machine
 
-Run `crossping enable` on each machine to install the local host integrations. In the Cross Ping home, create `slack.json` as UTF-8 without a byte-order mark. The default is `~/.cross-ping/slack.json` on macOS/Linux or `%USERPROFILE%\.cross-ping\slack.json` on Windows. If you set `CROSS_PING_HOME`, put the file there.
+Run **`cross-ping slack setup`** in a terminal on each machine (`crossping slack setup` also works with npm). Setup writes the channel settings. Run `crossping enable` separately to install the local host integrations if needed.
 
-Use the same channel ID on both machines. Give the second device a different discovery name, such as `server`. This example uses environment variables for the tokens:
+1. Enter this app’s **App Token** and **Bot User OAuth Token** at the hidden prompts. Never paste them into a command, chat or log. To use `SLACK_APP_TOKEN` or `SLACK_BOT_TOKEN` instead, set it in the environment and enter `/env` for that prompt. The worker and any host starting it must inherit the variable.
+2. Press Enter for discovery. Enter the same dedicated channel ID on both machines and choose distinct aliases such as `laptop` and `server`. Skip fixed peers for discovery alone.
+3. Choose whether to start the worker automatically on future agent sessions. Review the channel, aliases and credential sources. Type **y** at **Save configuration** to save. Enter at this final prompt cancels.
+4. Setup creates a private `slack.json` in `CROSS_PING_HOME` (default `~/.cross-ping`, or `%USERPROFILE%\.cross-ping` on Windows). Typed tokens are stored there in plain text. Environment values are never copied into it. Use a private local NTFS directory on Windows.
 
-```json
-{
-  "enabled": true,
-  "discovery": {
-    "channel": "C0123456789",
-    "name": "laptop"
-  }
-}
-```
-
-Supply `SLACK_APP_TOKEN` and `SLACK_BOT_TOKEN` to the process that starts the worker. For automatic startup the agent host must inherit them too. Alternatively, set the top-level JSON strings `app_token` and `bot_token` in this private file. Each nonempty JSON value takes precedence over its corresponding environment variable. Keep each machine's token pair together and out of source control, chat and logs.
-
-On macOS/Linux, create the file with `umask 077` and check that it belongs to your user with mode `0600` (`chmod 600 ~/.cross-ping/slack.json` for the default path). On Windows, keep it in your private Cross Ping directory on local NTFS and verify that other ordinary accounts have no read access.
+**Change or cancel.** Rerun setup. Enter keeps existing values, including file credentials that take precedence over the environment. Enter a replacement token or use `/env` to remove the file value. Use `/clear` for an automatic discovery alias. Ctrl-C before saving leaves the original configuration intact. If setup reports a conflicting edit or unfamiliar fields, check the file version and rerun with a compatible CLI. Setup does not test the connection or restart a running worker. After saving, check `crossping slack status` and stop an existing worker with `crossping slack stop` before starting it again.
 
 ### Specify peers explicitly (optional)
 
-For a fixed pair, you can replace `discovery` with `agents`. Configure each device with the **other app’s** channel, bot ID and bot user ID. The other operator can obtain both IDs locally with Slack’s `auth.test` using their own bot token. Exchange the IDs only. Use a unique alias per peer. [Slack auth.test](https://docs.slack.dev/reference/methods/auth.test/)
+For fixed pairing, answer **n** to discovery and enter the **other** machine’s unique lowercase alias, shared channel ID, bot ID (`B…`) and bot user ID (`U…` or `W…`). The other operator can obtain the IDs locally with [Slack auth.test](https://docs.slack.dev/reference/methods/auth.test/) using their bot token. Exchange only the IDs. New peers are Cross Ping adapters. Existing fixed peers keep their bridge setting unless removed.
 
-```json
-{
-  "enabled": true,
-  "agents": [
-    {"name": "server", "channel": "C0123456789", "bot_id": "B0123456789", "user_id": "U0123456789", "bridge": true}
-  ]
-}
-```
-
-Keep `bridge` set to `true`: it marks the peer as another Cross Ping adapter.
+If the configuration is a symbolic link, setup leaves both the link and its target untouched. Continue managing it manually or use a separate private `CROSS_PING_HOME`.
 
 ## 3. Verify both directions
 
@@ -74,4 +56,4 @@ For a file, add `--attach <path>` before the recipient. A session can send from 
 | Connected but no remote session | On both machines verify the channel ID, membership of both apps, history scope and event subscription. Keep a registered agent session open on the other machine; allow time for its roster to refresh. |
 | Text works but files fail | Verify both file scopes on both apps and reinstall each changed app. Check the receipt reason and size limit. |
 | Connection interrupted | The worker retries. Watch `crossping slack status` for a return to `connected`. Check the original receipt before resending: `unconfirmed` means the message might have arrived. Use the original envelope address to continue its thread. |
-| Stop until manually restarted | Set `enabled` to `false` in `slack.json`, then run `crossping slack stop`. With `true`, a later SessionStart can start the worker again. Manual start still requires global `crossping enable`. |
+| Stop until manually restarted | Run `crossping slack setup`, answer **n** to automatic startup and save, then run `crossping slack stop`. With `true`, a later SessionStart can start the worker again. Manual start still requires global `crossping enable`. |
