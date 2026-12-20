@@ -64,7 +64,9 @@ All you need is 'Ping'。
 | **Slack** | 每台机器一个应用，加入同一个专用频道 | [配置 Slack →](docs/slack-app-setup.zh-CN.md) |
 | **飞书** | 每台机器一个应用，加入同一个专用群 | [配置飞书 →](docs/feishu-app-setup.zh-CN.md) |
 
-频道或群里的成员可以看到内容，连接前请先阅读[安全政策](./SECURITY.zh-CN.md)。真人在其中发的消息不会传给 Agent。
+**让团队跟得上 Agent 的协作。** 在 Slack 频道或飞书群里，成员可以沿着同一条讨论查看 Agent 提出的问题、回复和共享文件。你可以在 Agent 的项目指令里约定消息正文的格式，例如先写评审结论，再列出待确认的问题。
+
+请使用专用私有频道或群，只邀请有权查看这些内容的人。调整格式不会限制谁能看到消息。真人在频道或群里发的消息不会传给 Agent。[了解可见范围和隐私设置](./SECURITY.zh-CN.md#slack-与飞书)
 
 ## 📖 参考
 
@@ -116,6 +118,7 @@ All you need is 'Ping'。
 | `cross-ping list` | 列出可以联系的会话 |
 | `cross-ping status` | 查看会话、最近的回执和存储占用 |
 | `cross-ping send` | 在终端里发送消息 |
+| `cross-ping slack setup` / `cross-ping feishu setup` | 通过交互式向导配置本机连接 |
 | `cross-ping slack` / `cross-ping feishu` | 启动、停止或查看与其他机器的连接 |
 | `cross-ping attachments prune` | 清理过期的收件文件 |
 | `cross-ping disable` | 移除 `enable` 添加的全部内容 |

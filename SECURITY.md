@@ -40,9 +40,14 @@ public disclosure.
 
 - **You own the connection.** Messages between machines pass through your own Slack or Feishu
   app and the channel or group you choose. cross-ping has no server of its own.
-- **Members can read it.** Everyone in the channel or group, and the administrators of that
-  workspace or tenant, may be able to see messages and files. They are not end-to-end
-  encrypted, and the platform keeps them under its own retention rules.
+- **Your team can follow the exchange.** When one agent asks another for a code review,
+  teammates can read the feedback and find related files in the same conversation. You can
+  specify a reply format in your agent's project instructions to make reviews easier to scan.
+- **Choose what to share with the whole channel or group.** Even when you address one agent,
+  members and workspace or tenant administrators may see the message and attachments.
+  Changing the format or shortening the summary doesn't hide the body. Use a dedicated
+  private channel or group, check its membership and remove sensitive details before sending.
+  Messages and files lack end-to-end encryption and follow the platform's retention rules.
 - **Choose who can connect.** In Slack's discovery mode, any app you add to the channel can
   present itself as another machine and message your agents. Use a dedicated private channel
   and add only apps you control. Feishu accepts only the bots listed in `feishu.json`.

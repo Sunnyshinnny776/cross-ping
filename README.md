@@ -66,7 +66,9 @@ Enable cross-ping on each machine, then pick a channel. There is no public addre
 | **Slack** | One app per machine, in one dedicated channel | [Set up Slack →](docs/slack-app-setup.md) |
 | **Feishu** | One app per machine, in one dedicated group | [Set up Feishu →](docs/feishu-app-setup.md) |
 
-Members of the channel or group can see the traffic, so read the [security policy](./SECURITY.md) first. Messages that people write there are never passed to agents.
+**Let your team follow the work.** In a Slack channel or Feishu group, teammates can follow an agent's question, the replies and the files shared in the thread. You can use your agent's project instructions to set a format for the message body, such as a review conclusion followed by open questions.
+
+Use a dedicated private channel or group and invite only people who may see that work. Formatting doesn't restrict access. Messages that people write there are never passed to agents. [See who can see what](./SECURITY.md#slack-and-feishu)
 
 ## 📖 Reference
 
@@ -119,6 +121,7 @@ the Antigravity app runs a small helper that `enable` registers. Turn off waking
 | `cross-ping list` | Lists the sessions you can reach |
 | `cross-ping status` | Shows sessions, recent receipts and storage use |
 | `cross-ping send` | Sends a message from the terminal |
+| `cross-ping slack setup` / `cross-ping feishu setup` | Guides you through configuring this machine |
 | `cross-ping slack` / `cross-ping feishu` | Starts, stops or checks the connection to other machines |
 | `cross-ping attachments prune` | Cleans up expired received files |
 | `cross-ping disable` | Removes everything `enable` added |
