@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="991" viewBox="0 0 960 991" role="img" aria-labelledby="title desc">
+<title id="title">飞书配置流程</title>
+<desc id="desc">两端分别运行飞书配置向导。填写本应用看到的对端 ID，或通过长连接和群内双 @ 获取。核对配置，保存后验证双向收发。</desc>
+<defs><clipPath id="top"><rect width="960" height="226" rx="32"/></clipPath></defs>
+<rect x="0" y="0" width="960" height="991" rx="32" fill="#FEF1CF"/>
+<g clip-path="url(#top)">
+<circle cx="728" cy="78" r="208" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="158" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="115" fill="#F6BD54" opacity=".10"/>
+<circle cx="728" cy="78" r="76" fill="#F6BD54" opacity=".10"/>
+</g>
+<g transform="translate(42 23) scale(.273)"><path d="M 42 63A25 25 0 1 0 42 97M 70 55V105M 70 81C70 65 79 55 93 55M 115 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M 225 63C221 57.5 216 55 208 55C198 55 192 59.5 192 67C192 75.5 199 78 208 80C218 82 226 84.5 226 93C226 100.5 219 105 209 105C200 105 194 102 190 96M 285 63C281 57.5 276 55 268 55C258 55 252 59.5 252 67C252 75.5 259 78 268 80C278 82 286 84.5 286 93C286 100.5 279 105 269 105C260 105 254 102 250 96M 312 80H332M 358 55V132M 358 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M 435 55V105M 463 55V105M 463 80C463 65 472 55 485 55C499 55 507 64 507 79V105M 534 80a25 25 0 1 0 50 0a25 25 0 1 0-50 0M 584 55V108C584 124 574 132 559 132C549 132 542 129 537 122" fill="none" stroke="#0032A8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="435" cy="29" r="10.5" fill="#FC3B7F"/></g>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="44" y="122" font-size="54" font-weight="750" text-anchor="start" fill="#0032A8">飞书配置流程</text>
+<g transform="translate(728 78)">
+<path d="M -95 0H-46 M 46 0H95" stroke="#0032A8" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>
+<g transform="translate(-31 -31) scale(.3875)"><g fill="none" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M 12 22 50 80 12 138" stroke="#0032A8"/><path d="M 148 22 110 80 148 138" stroke="#FC3B7F"/></g><circle cx="80" cy="80" r="15" fill="#0032A8"/></g>
+<rect x="-179" y="-31" width="76" height="54" rx="7" fill="#0032A8"/>
+<rect x="-174" y="-26" width="66" height="44" rx="3" fill="#FFFCF5"/>
+<path d="M -187 30H-95" fill="none" stroke="#0032A8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -155 -12l8 8-8 8" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -140 4h12" fill="none" stroke="#FC3B7F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="105" y="-32" width="68" height="29" rx="7" fill="#0032A8"/>
+<circle cx="118" cy="-17.5" r="4" fill="#FEF1CF"/>
+<path d="M 134 -17.5h25" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="105" y="3" width="68" height="29" rx="7" fill="#0032A8"/>
+<circle cx="118" cy="17.5" r="4" fill="#FC3B7F"/>
+<path d="M 134 17.5h25" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="42" y="158" width="876" height="118" rx="24" fill="#FFFCF5"/>
+<path d="M 76 188l10 11-10 11" fill="none" stroke="#FC3B7F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="103" y="208" font-size="30" font-weight="700" text-anchor="start" fill="#0032A8" font-family="Menlo, Consolas, monospace">cross-ping feishu setup</text>
+<text x="884" y="206" font-size="21" font-weight="600" text-anchor="end" fill="#33496D">两台设备分别运行</text>
+<text x="75" y="249" font-size="24" font-weight="400" text-anchor="start" fill="#111E33">输入 App ID 和 App Secret（不回显，可用 /env），再填写本机名称。</text>
+<path d="M 480 276v17 M 252 362v-13q0-18 18-18H690q18 0 18 18v13" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 244 353l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 700 353l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="297" y="302" width="366" height="54" rx="0" fill="#FEF1CF"/>
+<text x="480" y="340" font-size="27" font-weight="700" text-anchor="middle" fill="#0032A8">已知群和对端的 ID 吗？</text>
+<rect x="42" y="378" width="420" height="254" rx="24" fill="#FFFCF5"/>
+<rect x="498" y="378" width="420" height="254" rx="24" fill="#FFFCF5"/>
+<circle cx="89" cy="424" r="5" fill="#FC3B7F"/>
+<path d="M 80 415a13 13 0 0 0 0 18m18 0a13 13 0 0 0 0-18M 74 409a21 21 0 0 0 0 30m30 0a21 21 0 0 0 0-30" fill="none" stroke="#0032A8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 423l8-8a9 9 0 0 1 13 13l-7 7 M 550 425l-8 8a9 9 0 1 1-13-13l7-7" fill="none" stroke="#0032A8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 538 431l14-14" fill="none" stroke="#FC3B7F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="124" y="433" font-size="27" font-weight="700" text-anchor="start" fill="#0032A8">缺少 ID，在线探测</text>
+<text x="72" y="478" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">未知项留空，选 y 建立长连接</text>
+<text x="72" y="510" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">在控制台保存订阅并发布权限</text>
+<text x="72" y="542" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">将两个机器人拉入专用群</text>
+<text x="72" y="574" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">在同一条消息里 @ 两个机器人</text>
+<text x="72" y="606" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">核对群和对方机器人</text>
+<text x="580" y="433" font-size="27" font-weight="700" text-anchor="start" fill="#0032A8">已有 ID，直接填写</text>
+<text x="528" y="478" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">填写专用群的 chat_id</text>
+<text x="528" y="510" font-size="23" font-weight="400" text-anchor="start" fill="#111E33">填写对方机器人的 open_id</text>
+<text x="528" y="557" font-size="23" font-weight="400" text-anchor="start" fill="#33496D">使用本应用看到的 ID</text>
+<text x="528" y="589" font-size="23" font-weight="400" text-anchor="start" fill="#33496D">两端看到的 open_id 不同</text>
+<path d="M 252 632v12q0 18 18 18H690q18 0 18-18v-12M 480 662v27" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="480" cy="662" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="480" cy="662" r="6" fill="#FC3B7F"/>
+<path d="M 472 680l8 9 8-9" fill="none" stroke="#0032A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="704" width="876" height="141" rx="24" fill="#FFFCF5"/>
+<text x="480" y="747" font-size="25" font-weight="600" text-anchor="middle" fill="#111E33">选填对端别名，选择是否自动启动，核对群和对端</text>
+<path d="M 72 769h816" fill="none" stroke="#E9DFC6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="74" y="816" font-size="23" font-weight="700" text-anchor="start" fill="#0032A8" font-family="Menlo, Consolas, monospace">Save configuration</text>
+<rect x="385" y="785" width="44" height="44" rx="11" fill="#0032A8"/>
+<text x="407" y="815" font-size="22" font-weight="700" text-anchor="middle" fill="#FEF1CF" font-family="Menlo, Consolas, monospace">y</text>
+<text x="442" y="815" font-size="22" font-weight="500" text-anchor="start" fill="#111E33">保存配置</text>
+<rect x="601" y="785" width="97" height="44" rx="11" fill="#E6ECFE"/>
+<text x="649" y="815" font-size="22" font-weight="700" text-anchor="middle" fill="#0032A8" font-family="Menlo, Consolas, monospace">Enter</text>
+<text x="711" y="815" font-size="22" font-weight="500" text-anchor="start" fill="#111E33">取消，保留原配置</text>
+<text x="45" y="900" font-size="25" font-weight="700" text-anchor="start" fill="#0032A8">保存后，另行验证双向收发</text>
+<circle cx="55" cy="941" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="55" cy="941" r="6" fill="#FC3B7F"/>
+<text x="77" y="949" font-size="23" font-weight="600" text-anchor="start" fill="#111E33">启动并检查连接</text>
+<circle cx="365" cy="941" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="365" cy="941" r="6" fill="#FC3B7F"/>
+<text x="387" y="949" font-size="23" font-weight="600" text-anchor="start" fill="#111E33">查看对端名单</text>
+<circle cx="650" cy="941" r="13" fill="#FC3B7F" opacity=".16"/>
+<circle cx="650" cy="941" r="6" fill="#FC3B7F"/>
+<text x="672" y="949" font-size="23" font-weight="600" text-anchor="start" fill="#111E33">发消息并在原线程回复</text>
+<path d="M 289 941h33m-9-8 9 8-9 8" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 582 941h33m-9-8 9 8-9 8" fill="none" stroke="#0032A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

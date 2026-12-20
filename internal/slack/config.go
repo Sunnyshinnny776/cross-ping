@@ -68,6 +68,11 @@ func readRunConfig(home string, auto bool) (config, error) {
 	if auto && !c.Enabled {
 		return c, nil
 	}
+	return c.validated()
+}
+
+// Validate a copy so environment credentials never become file values.
+func (c config) validated() (config, error) {
 	if c.Discovery == nil && len(c.Agents) == 0 {
 		return c, errors.New("Configure a discovery channel or a unique peer in slack.json.")
 	}

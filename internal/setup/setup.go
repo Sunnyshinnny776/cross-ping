@@ -193,16 +193,16 @@ func discoverHomes(action string, explicit []Home, registry *configFile, localOn
 // options. CLI owns gate/Slack/inbox lifecycle and reports partial failures.
 // Explicit disable homes are cleanup targets only.
 func Apply(ctx context.Context, action string, opts store.Options, explicit []Home, report io.Writer) error {
-	return reconcile(ctx, action, opts, explicit, report, false)
+	return reconcile(ctx, action, opts, explicit, report, false, false)
 }
 
 // ApplyLocal reconciles installed local providers and opens the runtime gate
 // after installation, including when only some target homes succeeded.
-func ApplyLocal(ctx context.Context, action string, opts store.Options, explicit []Home, report io.Writer) error {
-	return reconcile(ctx, action, opts, explicit, report, true)
+func ApplyLocal(ctx context.Context, action string, opts store.Options, explicit []Home, report io.Writer, confirmCodex bool) error {
+	return reconcile(ctx, action, opts, explicit, report, true, confirmCodex)
 }
 
-func reconcile(ctx context.Context, action string, opts store.Options, explicit []Home, report io.Writer, localOnly bool) error {
+func reconcile(ctx context.Context, action string, opts store.Options, explicit []Home, report io.Writer, localOnly, confirmCodex bool) error {
 	if action != "enable" && action != "configure" && action != "disable" {
 		return fmt.Errorf("unknown setup action %q", action)
 	}
@@ -261,7 +261,7 @@ func reconcile(ctx context.Context, action string, opts store.Options, explicit 
 		}
 		var failures []error
 		for _, h := range homes {
-			if err := applyHome(ctx, h, action, opts, binary, report); err != nil {
+			if err := applyHome(ctx, h, action, opts, binary, report, confirmCodex); err != nil {
 				failures = append(failures, fmt.Errorf("%s at %s: %w", h.Provider, h.Path, err))
 				continue
 			}
@@ -298,7 +298,7 @@ func reconcile(ctx context.Context, action string, opts store.Options, explicit 
 	})
 }
 
-func applyHome(ctx context.Context, h Home, action string, opts store.Options, binary string, report io.Writer) error {
+func applyHome(ctx context.Context, h Home, action string, opts store.Options, binary string, report io.Writer, confirmCodex bool) error {
 	hookFile := map[string]string{"claude": "settings.json", "codex": "hooks.json", "agy": "config/hooks.json"}[h.Provider]
 	known := map[string]bool{binary: true}
 	var pending []*configFile
@@ -360,7 +360,7 @@ func applyHome(ctx context.Context, h Home, action string, opts store.Options, b
 		case "claude":
 			err = applyClaudeServer(ctx, h, action, server, known)
 		case "codex":
-			err = applyCodexServer(ctx, h, action, server, opts.CodexApprove, report)
+			err = applyCodexServer(ctx, h, action, server, opts.CodexApprove, report, confirmCodex)
 		}
 		if err != nil {
 			if action != "disable" {

@@ -30,14 +30,16 @@ var sendUsage = func() string {
 
 var usage = `Usage: crossping <command> (also: cross-ping <command>)
 
-  enable [--approve <tools>] [--wake=on|off] [--edit-guard=on|off] [--home <provider>:<path> [--home-name <account>]]  Install Claude, Codex and agy hooks and MCP
+  enable [--approve <tools>] [--codex-approve <tools>] [--wake=on|off] [--edit-guard=on|off] [--home <provider>:<path> [--home-name <account>]]  Install Claude, Codex and agy hooks and MCP
   configure [--approve <tools>] [--wake=on|off] [--edit-guard=on|off]        Update wake and edit guard settings
   disable [--home <provider>:<path>]                     Remove integrations and abandon pending messages
   status                                                 Show the local state, sessions and recent receipts
   list                                                   List local sessions and remote (Slack/Feishu) recipients
   ` + sendUsage + `        Send a message to a session or reply in its bound thread
   attachments prune                                      Remove expired private attachment batches
+  slack setup                                            Configure Slack interactively in a terminal
   slack <start|stop|status|run>                          Manage the Slack adapter
+  feishu setup                                           Configure Feishu interactively in a terminal
   feishu <start|stop|status|run|discover>                Manage the Feishu adapter
   version                                                Show the version
   help                                                   Show this help`
@@ -83,11 +85,12 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 					feishuStopErr = feishu.Stop(ctx)
 					feishuJournalErr = feishu.CleanupEvents(ctx)
 				}
-				setupErr := setup.ApplyLocal(ctx, cmd, opts, homes, out)
+				setupErr := setup.ApplyLocal(ctx, cmd, opts, homes, out, false)
 				inboxErr := store.AbandonAll("cross-ping is off.")
 				return errors.Join(gateErr, stopErr, journalErr, feishuStopErr, feishuJournalErr, setupErr, inboxErr)
 			}
-			return setup.ApplyLocal(ctx, cmd, opts, homes, out)
+			_, confirmCodex := flags["codexApprove"]
+			return setup.ApplyLocal(ctx, cmd, opts, homes, out, confirmCodex)
 		})
 		if err == nil {
 			if cmd == "configure" {
@@ -113,6 +116,10 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 		if len(args) == 1 {
 			args = []string{strings.ToLower(args[0])}
 		}
+		if len(args) == 1 && args[0] == "setup" {
+			err = slack.Setup(ctx, in, out)
+			break
+		}
 		return slack.Command(ctx, args, out, diagnostics)
 	case "slack-auto":
 		if len(args) != 0 {
@@ -122,6 +129,10 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 	case "feishu":
 		if len(args) == 1 {
 			args = []string{strings.ToLower(args[0])}
+		}
+		if len(args) == 1 && args[0] == "setup" {
+			err = feishu.Setup(ctx, in, out)
+			break
 		}
 		return feishu.Command(ctx, args, out, diagnostics)
 	case "feishu-auto":

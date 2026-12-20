@@ -369,7 +369,7 @@ func (l layout) stop(ctx context.Context) error {
 // Command implements the four user-facing "slack" subcommands.
 func Command(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	if len(args) != 1 {
-		fmt.Fprintln(diagnostics, "Usage: cross-ping slack <start|stop|status|run>")
+		fmt.Fprintln(diagnostics, "Usage: cross-ping slack <setup|start|stop|status|run>")
 		return 2
 	}
 	l, err := resolveLayout()
@@ -386,7 +386,7 @@ func Command(ctx context.Context, args []string, out, diagnostics io.Writer) int
 		case "status":
 			st, err = l.status(ctx)
 		default:
-			fmt.Fprintln(diagnostics, "Usage: cross-ping slack <start|stop|status|run>")
+			fmt.Fprintln(diagnostics, "Usage: cross-ping slack <setup|start|stop|status|run>")
 			return 2
 		}
 		if err == nil && st.Phase != "" {

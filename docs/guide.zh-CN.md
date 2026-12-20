@@ -29,8 +29,8 @@
 
 | 已有工具 | 其他安装方式 |
 | --- | --- |
-| Node.js 和 npm | `npm install --global cross-ping@0.1.0`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
-| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.0`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
+| Node.js 和 npm | `npm install --global cross-ping@0.1.1`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
+| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
 
 macOS 可用 `shasum -a 256 <归档路径>` 核验，Linux 可用 `sha256sum`，PowerShell 可用 `Get-FileHash -Algorithm SHA256`。归档未经签名，macOS 也未经公证。如果浏览器下载的程序被隔离，核对来源和摘要后，可对解压出的这一个程序运行 `xattr -d com.apple.quarantine /实际路径/cross-ping`。Windows 可能显示 SmartScreen 提示。
 
@@ -50,6 +50,12 @@ Claude、Codex 和 Antigravity 桌面应用会加载 `cross-ping enable` 为对�
 已知限制：Codex 应用（以及共用后台 app-server 的 Codex CLI 版本）和 Antigravity 应用在一个后台进程里运行多个对话。在应用里关闭或删除对话，并不会结束它的 Cross Ping 会话，它会一直列在通讯录里，直到退出应用。在此之前，已关闭的 Codex 对话收到新消息仍会被唤醒并调用一次模型；发给已删除 Antigravity 对话的消息会停在待收状态，应用退出后再结算。
 
 `cross-ping help` 列出终端命令。`cross-ping configure --wake=off` 可切换为下次输入时取件；用完整命令 `cross-ping configure --wake=on` 可恢复唤醒。Agent 可用 `list_agents` 查地址，用 `reserve_files`、`list_reservations`、`release_files` 协调同一工作树里的编辑。
+
+### Codex 能查看 Agent 列表，却没有自己的地址
+
+运行 `cross-ping status`。**Enabled** 表示全局开关已打开。每个已登记的配置目录会单独显示 MCP 和 Hook 的配置情况。例如 `hooks=0/5` 表示预期的五个处理程序都没找到。此处只检查文件。安装后还要重启 Codex，在 `/hooks` 中检查是否需要确认信任。
+
+如果 `cross-ping enable` 提示管理块已修改或配置表冲突，并给出修复命令，请逐项核对其中的工具。只有你愿意在所有已登记的 Codex 配置目录下自动批准这些工具时，才运行提示中的 `cross-ping enable --codex-approve <工具列表>`。该命令替换 Codex 的审批列表，保留其他客户端的审批设置，由 Cross Ping 接管所列审批表并补装缺失的 Hook。未给出修复命令时，请检查 `config.toml` 中的改动后再重试，不要手改校验值。
 
 ## 隐私与卸载
 

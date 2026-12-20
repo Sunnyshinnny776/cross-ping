@@ -8,42 +8,74 @@
 
 1. 在[飞书开放平台](https://open.feishu.cn/app)为每台机器各创建一个企业自建应用，名称体现设备，并添加**机器人**能力。
 2. 在权限管理中添加 `im:message.group_at_msg.include_bot:readonly`（接收群里 @ 本机器人的消息，包括其他机器人发的）、`im:message:send_as_bot`，以及收发文件所需的 `im:resource`（上传与下载消息中的文件）。
-3. 在事件订阅中选择**使用长连接接收事件**，并添加 `im.message.receive_v1`。只有客户端在线时控制台才能保存这一选项：先完成下文第 2 步到 `crossping feishu discover`，保持它运行，再保存。
+3. 在事件订阅中选择**使用长连接接收事件**，并添加 `im.message.receive_v1`。保存前，先用第 2 节的向导或第 3 节的 `crossping feishu discover` 建立长连接，保持终端运行。
 4. 发布应用版本，让机器人和权限生效，再把两个机器人都拉进专用群。**以后每次新增权限（例如 `im:resource`），都要再发布一次新版本**；发布前飞书会一直拒绝新的调用。
 
 每个应用只能对应一个正在运行的 Cross Ping worker。飞书会把一个应用的每条事件只投给它的一条连接，两个 worker 共用一个应用会各自漏收消息。
 
-## 2. 配置每台机器
+## 2. 交互式配置（推荐）
 
-在每台机器上运行 `crossping enable`。在 Cross Ping 主目录创建 `feishu.json`：macOS/Linux 默认是 `~/.cross-ping/feishu.json`，Windows 默认是 `%USERPROFILE%\.cross-ping\feishu.json`；如设置了 `CROSS_PING_HOME`，则放在该目录。macOS/Linux 上请用 `umask 077` 创建，并确认文件属于你、权限为 `0600`。Windows 上请放在你的私有 Cross Ping 目录。
+每台设备任选一种方式。可以跟随向导，也可以跳过向导，直接[手动配置 JSON](#3-手动配置-json)。
 
-应用凭据可以通过环境变量 `FEISHU_APP_ID` 和 `FEISHU_APP_SECRET` 提供给启动 worker 的进程，也可以写在这个私有文件的 `app_id` 和 `app_secret` 中。JSON 中的非空值优先。不要把 Secret 放进代码仓库、聊天或日志。
+在终端运行 **`cross-ping feishu setup`**。下文命令中的 `crossping` 是 npm 安装提供的别名，使用原生程序时请改用 `cross-ping`。
 
-### 获取 ID
+[![两端分别运行飞书配置向导。填写本应用看到的对端 ID，或通过长连接和群内双 @ 获取。核对配置，保存后验证双向收发。](images/feishu-setup.zh-CN.svg)](images/feishu-setup.zh-CN.svg)
 
-同一个机器人在不同应用眼里的 `open_id` 不同，所以每台机器都要拿到"本应用看到的"对方机器人 ID：
+1. 输入本机应用的 App ID、App Secret，再取一个唯一的设备名。凭据输入时不回显，不要把凭据写在命令、聊天或日志里。也可以预先设置 `FEISHU_APP_ID` 或 `FEISHU_APP_SECRET`，在对应提示处输入 `/env`。worker 和启动它的宿主都要能读取该变量。
+2. **已知两个 ID 时**，填写群的 `chat_id` 和**本应用看到的对方机器人**的 `open_id`，跳到第 4 步。同一机器人在不同应用下的 ID 不同，不能从另一台机器照抄。
+3. **缺少 ID 时**，在未知的 ID 处留空，选择 **y** 连接。保持两端终端开启。连接成功后，在控制台保存长连接和事件订阅，发布权限，再将两个机器人加入专用群。由真人在同一条群消息里只 @ 这两个机器人。两端分别核对群和对方机器人，匹配后才确认。已填群 ID 时会过滤其他群。五分钟超时后请检查订阅、权限和网络再重试。向导与 `crossping feishu discover` 共用互斥机制。如果连接被占用，先退出其他探测，或用 `crossping feishu stop` 停止已有 worker 再重试。
+4. 输入对方设备的别名，或按回车沿用对方公布的名称。选择后续 Agent 会话启动时是否自动启动 worker。核对群、对端和凭据来源，在 **Save configuration** 输入 **y** 保存。最后这一步直接回车会取消。
+5. 向导在 `CROSS_PING_HOME` 下创建私有的 `feishu.json`（默认目录为 `~/.cross-ping`，Windows 为 `%USERPROFILE%\.cross-ping`）。手动输入的凭据以明文保存，环境变量中的值不会写入。Windows 请使用本地 NTFS 私有目录。
 
-1. 只配好凭据，在两台机器上分别运行 `crossping feishu discover`。每台会打印 `This app's bot open_id`。
-2. 请一位成员在群里发一条同时 @ 两个机器人的消息。
-3. 每台机器会打印群的 `chat_id` 和两个 @。与本机 `open_id` 相同的是自己，另一个就是本机要填的对端 `open_id`。
-4. 用 Ctrl-C 停止 `discover`。worker 运行时 `discover` 会拒绝启动，因为两者会分走同一应用的事件。
+**修改和取消。** 再次运行向导，按回车保留原值。文件凭据优先，可输入新值替换，或输入 `/env` 清除文件值并改用环境变量。用 `/clear` 可重置对端别名或重新探测群。更换应用或群时请重新核对全部对端。保存前按 Ctrl-C 退出会保留原配置。遇到并发修改或陌生字段时请核对文件版本，用兼容版本重试。探测期间不会写入半份配置。保存成功后仍需检查 worker 连接，先运行 `crossping feishu status`，已运行时先停止再启动。
 
-然后在每台机器上补全 `feishu.json`：两台的 `chat_id` 相同，`host` 各不相同，`peers` 填本机看到的对方机器人 `open_id`：
+如果配置文件是符号链接，向导会退出并保留链接和目标文件。可以继续手动管理，或使用独立的私有 `CROSS_PING_HOME`。
+
+## 3. 手动配置 JSON
+
+**本节可选。** 已用向导保存配置的用户可以直接跳到[双向验证](#4-双向验证)，无需再编辑文件。
+
+手动配置时，在每台设备上创建或编辑 `~/.cross-ping/feishu.json`（Windows 为 `%USERPROFILE%\.cross-ping\feishu.json`）。如果设置了 `CROSS_PING_HOME`，请将 `feishu.json` 放在该目录下。
+
+用 UTF-8（无 BOM）保存。文件中的凭据是明文，请勿提交到仓库或发给他人。macOS 和 Linux 上，文件须归当前用户所有，权限为 `0600`（默认路径可用 `chmod 600 ~/.cross-ping/feishu.json`）。Windows 上请使用本地 NTFS 私有目录，确保其他普通用户无权读取。
+
+把 `app_id` 和 `app_secret` 替换为**本机应用**的 App ID 和 App Secret。`host` 是本机名称，两台设备要用不同的名称。将 `chat_id` 换成专用群 ID，`peers` 中的 `open_id` 换成**本应用看到的对方机器人 ID**。两端的 `open_id` 不能照抄。
 
 ```json
 {
-  "enabled": true,
-  "chat_id": "oc_0123456789abcdef",
+  "enabled": false,
+  "app_id": "cli_REPLACEME",
+  "app_secret": "REPLACE-ME",
+  "chat_id": "oc_REPLACEME",
   "host": "laptop",
   "peers": [
-    {"open_id": "ou_0123456789abcdef"}
+    {
+      "open_id": "ou_REPLACEME"
+    }
   ]
 }
 ```
 
-peer 条目里可选的 `host` 用来固定你对那台机器的称呼；不填则使用对方自己通告的名称。如果两台机器可能用同一个名称，请填写：对方自报的名称若已被占用，会被忽略。
+**缺少群或机器人 ID 时**，首次配置可以先用下面这份文件探测 ID。替换为本机凭据后再运行探测命令。这份配置只能用于探测。
 
-## 3. 双向验证
+```json
+{
+  "app_id": "cli_REPLACEME",
+  "app_secret": "REPLACE-ME"
+}
+```
+
+1. 如果 worker 正在运行，先执行 `crossping feishu stop`。在两台设备上分别运行 `crossping feishu discover`，记下各自显示的本方机器人 `open_id`。
+2. 保持连接，在控制台保存事件订阅、发布应用版本，再把两个机器人加入专用群。由真人在同一条群消息里只 @ 这两个机器人。
+3. 在每台设备上核对输出的 `chat_id` 和两个被 @ 的 ID。排除本方 ID，另一个就是本机应填写的对端 `open_id`。按 Ctrl-C 退出探测，再按上例补全文件。
+
+**也可通过环境变量提供凭据。** 程序逐项读取 `app_id` 和 `app_secret`。非空文件值优先，省略或留空的字段分别读取 `FEISHU_APP_ID` 和 `FEISHU_APP_SECRET`。例如，可以保留文件中的 `app_id`，只删除 `app_secret` 这一行，改用 `FEISHU_APP_SECRET`。请确保 worker 能读取所需变量，自动启动时宿主也要能读取。
+
+示例中的 `"enabled": false` 表示手动启动。改为 `true` 后，后续 Agent 会话启动时可自动拉起 worker。修改已有配置后，如果 worker 正在运行，先执行 `crossping feishu stop`，再按下节步骤启动。
+
+## 4. 双向验证
+
+两种配置方式都需要在每台设备上启用 Cross Ping。尚未接入本机 Agent 时，先运行 `crossping enable`。
 
 1. 在每台机器上运行 `crossping feishu start`，再运行 `crossping feishu status`，等待出现 `connected (pid …)`。在每台机器上打开一个受支持的 Agent 会话。
 2. 运行 `crossping list`，复制对方机器的完整地址 `host/name [ref]`。对方 worker 连上后几秒内会出现。`last heard` 表示最后一次收到那台机器消息的时间，不代表它现在在线；是否送达以回执为准。
@@ -69,4 +101,4 @@ peer 条目里可选的 `host` 用来固定你对那台机器的称呼；不填�
 | 文件被拒，原因 `file_hash_mismatch` 或 `file_size_mismatch` | 下载到的字节与发送方声明的不一致。请重新发送；若反复出现，检查是否有代理改动了下载内容。 |
 | 文件被拒，原因 `file_transfer_failed` | 接收方连续半小时没能下载成功。请检查那台机器到飞书的网络，再重新发送。其他消息不受影响。 |
 | 连接中断 | worker 会自动重连。重发前先看原回执：`unconfirmed` 表示消息可能已经送达。 |
-| 停止直到手动重启 | 把 `feishu.json` 的 `enabled` 设为 `false`，再运行 `crossping feishu stop`。若为 `true`，之后的 SessionStart 可能再次拉起 worker。 |
+| 停止直到手动重启 | 在向导中关闭自动启动并保存，或手动将 `enabled` 设为 `false`，再运行 `crossping feishu stop`。若为 `true`，之后的 SessionStart 可能再次拉起 worker。 |

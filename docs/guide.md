@@ -29,8 +29,8 @@ Download the archive matching the table above and `SHA256SUMS` from the GitHub R
 
 | If you already use… | Alternative install |
 | --- | --- |
-| Node.js and npm | `npm install --global cross-ping@0.1.0`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
-| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.0`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
+| Node.js and npm | `npm install --global cross-ping@0.1.1`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
+| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
 
 Use `shasum -a 256 <archive>` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` in PowerShell. The archives are unsigned and the macOS binary is unnotarized. If macOS quarantines a browser download, verify the source and checksum, then remove the attribute from the extracted binary with `xattr -d com.apple.quarantine /path/to/cross-ping`. Windows may display a SmartScreen prompt.
 
@@ -50,6 +50,12 @@ The Claude, Codex and Antigravity desktop apps load the same hooks and MCP that 
 Known limitation: the Codex app (and Codex CLI versions that share a background app-server) and the Antigravity app run several conversations in one background process. Closing or deleting a conversation in the app does not end its Cross Ping session. It stays listed until you quit the app. Until then a closed Codex conversation can still be woken by a new message and run a model turn. A message to a deleted Antigravity conversation stays pending and is settled after the app exits.
 
 Run `cross-ping help` for terminal commands. Use `cross-ping configure --wake=off` to collect messages on the next prompt and `cross-ping configure --wake=on` to restore wake. Agents can look up addresses with `list_agents` and coordinate edits in a shared worktree with `reserve_files`, `list_reservations` and `release_files`.
+
+### Codex can list agents but has no address
+
+Run `cross-ping status`. **Enabled** is the global switch. Each registered configuration directory has its own MCP and hook report. For example, `hooks=0/5` means none of the five expected handlers were found. These checks inspect files only. Restart Codex and check `/hooks` for trust prompts after installation.
+
+If `cross-ping enable` reports a modified block or a conflicting table and lists a recovery command, review **every** tool in it. Run the suggested `cross-ping enable --codex-approve <tools>` only if you want those tools auto-approved in all registered Codex homes. This replaces the Codex approval list, keeps the other clients' approval settings, and lets Cross Ping manage the listed tables and reinstall missing hooks. Without a suggested command, inspect the changes in `config.toml` before retrying. Do not edit the checksum.
 
 ## Privacy and removal
 

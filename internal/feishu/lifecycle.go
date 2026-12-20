@@ -366,7 +366,7 @@ func (l layout) stop(ctx context.Context) error {
 	}
 }
 
-const usage = "Usage: cross-ping feishu <start|stop|status|run|discover>"
+const usage = "Usage: cross-ping feishu <setup|start|stop|status|run|discover>"
 
 // stateLockName is the Feishu worker's lifetime lock in the state directory.
 const stateLockName = "feishu-adapter"

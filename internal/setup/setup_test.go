@@ -139,7 +139,7 @@ func TestCodexApprovalConfigRoundTrip(t *testing.T) {
 	apply := func(action string, allowed []string) string {
 		t.Helper()
 		var report bytes.Buffer
-		if err := applyCodexServer(t.Context(), h, action, serverEntry{}, allowed, &report); err != nil {
+		if err := applyCodexServer(t.Context(), h, action, serverEntry{}, allowed, &report, false); err != nil {
 			t.Fatal(err)
 		}
 		got := fixture(t, file)
@@ -154,7 +154,7 @@ func TestCodexApprovalConfigRoundTrip(t *testing.T) {
 		t.Setenv("CROSS_PING_CODEX_BIN", filepath.Join(e.Tmp, "codex.exe"))
 		for _, action := range []string{"enable", "configure"} {
 			var report bytes.Buffer
-			err := applyCodexServer(t.Context(), h, action, serverEntry{}, []string{"send_message"}, &report)
+			err := applyCodexServer(t.Context(), h, action, serverEntry{}, []string{"send_message"}, &report, false)
 			if err == nil || !strings.Contains(err.Error(), "Native Codex is unavailable") || fixture(t, file) != seed {
 				t.Fatalf("%s with missing codex: %v, config %q", action, err, fixture(t, file))
 			}
@@ -196,7 +196,7 @@ func TestAgyConfigRoundTrip(t *testing.T) {
 	opts := store.Options{EditGuard: true, AgyAllow: []string{"send_message"}}
 	apply := func(action string) {
 		t.Helper()
-		if err := applyHome(t.Context(), h, action, opts, filepath.Join(e.Root, "cross-ping.exe"), &bytes.Buffer{}); err != nil {
+		if err := applyHome(t.Context(), h, action, opts, filepath.Join(e.Root, "cross-ping.exe"), &bytes.Buffer{}, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -327,14 +327,14 @@ func TestLocalCodexHome(t *testing.T) {
 	}
 	writeFixture(t, path, seed)
 	var report bytes.Buffer
-	if err = ApplyLocal(t.Context(), "enable", store.Options{}, nil, &report); err != nil {
+	if err = ApplyLocal(t.Context(), "enable", store.Options{}, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	configured := fixture(t, path)
 	if !strings.Contains(report.String(), "/hooks") || !strings.HasPrefix(configured, original) || !strings.Contains(configured, serverHeader) || strings.Contains(configured, "tools.list_agents") {
 		t.Fatal(configured, report.String())
 	}
-	if err = ApplyLocal(t.Context(), "disable", store.Options{}, nil, &report); err != nil {
+	if err = ApplyLocal(t.Context(), "disable", store.Options{}, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := fixture(t, path); got != original {
@@ -353,7 +353,7 @@ func TestOnlyAutoDiscoveredHomesSkipMissingCLI(t *testing.T) {
 	}
 	h := Home{Provider: "codex", Path: e.CodexHome, Name: "codex"}
 	var report bytes.Buffer
-	if err := ApplyLocal(t.Context(), "enable", store.Options{}, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "enable", store.Options{}, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range []string{filepath.Join(e.ClaudeConfigDir, "settings.json"), filepath.Join(e.CodexHome, "hooks.json")} {
@@ -372,7 +372,7 @@ func TestOnlyAutoDiscoveredHomesSkipMissingCLI(t *testing.T) {
 	// missing-provider semantics, including on a subsequent enable.
 	for _, homes := range [][]Home{{h}, nil} {
 		report.Reset()
-		err := ApplyLocal(t.Context(), "enable", store.Options{}, homes, &report)
+		err := ApplyLocal(t.Context(), "enable", store.Options{}, homes, &report, false)
 		if runtime.GOOS == "windows" {
 			if err == nil || !strings.Contains(err.Error(), "Native Codex is unavailable") {
 				t.Fatalf("required Codex: %v", err)
@@ -447,7 +447,7 @@ func TestAgyEmptyMCPAfterFirstLaunch(t *testing.T) {
 			}
 			for _, bad := range []string{" ", "{", "[]"} {
 				writeFixture(t, f, bad)
-				if err := ApplyLocal(t.Context(), "enable", opts, nil, &bytes.Buffer{}); err == nil || fixture(t, f) != bad {
+				if err := ApplyLocal(t.Context(), "enable", opts, nil, &bytes.Buffer{}, false); err == nil || fixture(t, f) != bad {
 					t.Fatalf("accepted or rewrote %q", bad)
 				}
 			}

@@ -280,8 +280,8 @@ func editAllows(o *orderedObject, provider, action string, allowed []string) err
 	})
 }
 
-// MissingHookBinaries checks the native commands written into registered local homes.
-func MissingHookBinaries() ([]string, error) {
+// ReportInstallations checks files only. A host may still need to load or trust them.
+func ReportInstallations(out io.Writer, opts store.Options) ([]string, error) {
 	homes, err := registeredHomes()
 	if err != nil {
 		return nil, err
@@ -289,58 +289,81 @@ func MissingHookBinaries() ([]string, error) {
 	seen := map[string]bool{}
 	var missing []string
 	for _, h := range homes {
-		file := map[string]string{"claude": "settings.json", "codex": "hooks.json", "agy": "config/hooks.json"}[h.Provider]
-		cfg, err := loadConfig(filepath.Join(h.Path, file))
-		if err != nil {
+		if !validHome(h) {
+			return nil, fmt.Errorf("invalid registered home")
+		}
+		hooks := hookStatus(h, opts, func(binary string) {
+			if seen[binary] {
+				return
+			}
+			seen[binary] = true
+			info, err := os.Stat(binary)
+			if err != nil || !info.Mode().IsRegular() || (runtime.GOOS != "windows" && info.Mode().Perm()&0111 == 0) {
+				missing = append(missing, binary)
+			}
+		})
+		if _, err := fmt.Fprintf(out, "Configuration: %s at %q MCP=%s hooks=%s\n", h.Provider, h.Path, mcpStatus(h), hooks); err != nil {
 			return nil, err
-		}
-		if !cfg.exists {
-			continue
-		}
-		var doc map[string]json.RawMessage
-		if err = json.Unmarshal(cfg.before, &doc); err != nil {
-			return nil, fmt.Errorf("%s: %w", cfg.path, err)
-		}
-		key := "hooks"
-		if h.Provider == "agy" {
-			key = "cross-ping"
-		}
-		if doc[key] == nil {
-			continue
-		}
-		var events map[string]json.RawMessage
-		if err = json.Unmarshal(doc[key], &events); err != nil {
-			return nil, fmt.Errorf("%s: %w", cfg.path, err)
-		}
-		for _, spec := range hookSpecs(h.Provider, store.Options{}) {
-			var entries []struct {
-				hookInvocation
-				Hooks []hookInvocation
-			}
-			if json.Unmarshal(events[spec.event], &entries) != nil {
-				continue
-			}
-			for _, entry := range entries {
-				handlers := entry.Hooks
-				if h.Provider == "agy" && spec.matcher == "" {
-					handlers = []hookInvocation{entry.hookInvocation}
-				}
-				for _, item := range handlers {
-					cmd, ok := item.parse(h.Provider, runtime.GOOS == "windows")
-					if !ok || cmd.Provider != h.Provider || cmd.Home != h.Path || seen[cmd.Binary] {
-						continue
-					}
-					seen[cmd.Binary] = true
-					info, err := os.Stat(cmd.Binary)
-					if err != nil || !info.Mode().IsRegular() || (runtime.GOOS != "windows" && info.Mode().Perm()&0111 == 0) {
-						missing = append(missing, cmd.Binary)
-					}
-				}
-			}
 		}
 	}
 	slices.Sort(missing)
 	return missing, nil
+}
+
+func hookStatus(h Home, opts store.Options, check func(string)) string {
+	file := map[string]string{"claude": "settings.json", "codex": "hooks.json", "agy": "config/hooks.json"}[h.Provider]
+	key := "hooks"
+	if h.Provider == "agy" {
+		key = "cross-ping"
+	}
+	cfg, err := loadConfig(filepath.Join(h.Path, file))
+	var doc map[string]json.RawMessage
+	var events map[string][]json.RawMessage
+	if err != nil || cfg.exists && json.Unmarshal(cfg.before, &doc) != nil ||
+		doc[key] != nil && json.Unmarshal(doc[key], &events) != nil {
+		return "unreadable"
+	}
+	found, want := 0, 0
+	var absent []string
+	for _, spec := range hookSpecs(h.Provider, opts) {
+		if !spec.enabled {
+			continue
+		}
+		want++
+		matched := false
+		for _, data := range events[spec.event] {
+			var entry struct {
+				hookInvocation
+				Matcher string
+				Hooks   []hookInvocation
+			}
+			if json.Unmarshal(data, &entry) != nil || entry.Matcher != spec.matcher {
+				continue
+			}
+			handlers := entry.Hooks
+			if h.Provider == "agy" && spec.matcher == "" {
+				handlers = []hookInvocation{entry.hookInvocation}
+			}
+			for _, item := range handlers {
+				cmd, ok := item.parse(h.Provider, runtime.GOOS == "windows")
+				if ok && cmd.Provider == h.Provider && cmd.Home == h.Path && cmd.Role == spec.role &&
+					(h.Provider != "agy" || cmd.Event == spec.event) {
+					matched = true
+					check(cmd.Binary)
+				}
+			}
+		}
+		if matched {
+			found++
+		} else {
+			absent = append(absent, spec.event+"/"+spec.role)
+		}
+	}
+	result := fmt.Sprintf("%d/%d", found, want)
+	if len(absent) > 0 {
+		result += " missing=" + strings.Join(absent, ",")
+	}
+	return result
 }
 
 // WrittenHookTimeout is the timeout of the cross-ping hook handler for event in home h's hooks

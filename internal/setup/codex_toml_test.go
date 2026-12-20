@@ -10,6 +10,46 @@ import (
 const server = "[mcp_servers.cross-ping]\ncommand = \"/opt/bin/cross-ping\"\nargs = [\"mcp\"]"
 const approved = server + "\n\n[mcp_servers.cross-ping.tools.list_agents]\napproval_mode = \"approve\""
 
+func TestCodexRepairRequiresVerifiedOriginal(t *testing.T) {
+	testenv.New(t)
+	const extra = "\n[mcp_servers.cross-ping.tools.send_message]\napproval_mode = \"approve\"\n"
+	const footer = "# cross-ping separator="
+	base, err := setCodexBlock("[user]\nvalue = 1", approved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := strings.Replace(base, footer, extra+footer, 1)
+	original, tools := codexApprovalRepair(changed)
+	if strings.Join(tools, ",") != "list_agents,send_message" || original != base {
+		t.Fatal("did not recover the checked declaration")
+	}
+	crlf, err := setCodexBlock("[user]\r\nvalue = 1", approved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if restored, _ := codexApprovalRepair(strings.Replace(crlf, footer, strings.ReplaceAll(extra, "\n", "\r\n")+footer, 1)); restored != crlf {
+		t.Fatal("CRLF block was not restored")
+	}
+	for _, doc := range []string{
+		strings.ReplaceAll(changed, "\n", "\r\n"),
+		strings.Replace(changed, "/opt/bin", "/other", 1),
+		strings.Replace(changed, "send_message", "share_files", 1),
+		strings.Replace(changed, "send_message", "unknown", 1),
+		strings.Replace(changed, "send_message", "list_agents", 1),
+		strings.Replace(changed, footer, "extra = 1\n"+footer, 1),
+		strings.Replace(changed, footer, extra+footer, 1),
+		strings.Replace(changed, "sha256=", "sha256=0", 1),
+		strings.Replace(changed, extra, strings.Replace(extra, "approve", "ask", 1), 1),
+		base + extra + "other = 2\n",
+		base + strings.Replace(extra, "approval_mode", "# user comment\napproval_mode", 1),
+		server + extra,
+	} {
+		if _, tools := codexApprovalRepair(doc); tools != nil {
+			t.Fatalf("unexpected repair of %q", doc)
+		}
+	}
+}
+
 func TestCodexBlockRoundTrip(t *testing.T) {
 	testenv.New(t)
 	for _, tc := range []struct{ name, doc string }{
