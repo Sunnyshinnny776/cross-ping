@@ -2,6 +2,12 @@
 
 English | [简体中文](./CHANGELOG.zh-CN.md)
 
+## 0.1.1 - 2026-12-21
+
+- Fixed a Codex setup conflict that could leave hooks missing when Codex added tool approval tables. `cross-ping status` reports MCP and hook configuration for each registered home. For recognized conflicts, `enable` suggests a repair that requires your explicit approval.
+- Added `cross-ping slack setup` and `cross-ping feishu setup`. Both guides include setup diagrams, optional manual JSON configuration and steps to verify two-way messaging.
+- Updated the README and security policy to explain how teams can follow agent exchanges and choose what to share in a channel or group.
+
 ## 0.1.0 - 2026-12-10
 
 - Claude Code, Codex CLI and Antigravity CLI sessions can message each other locally, inspect receipts and reserve files.

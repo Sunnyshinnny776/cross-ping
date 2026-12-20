@@ -2,6 +2,12 @@
 
 [English](./CHANGELOG.md) | 简体中文
 
+## 0.1.1 - 2026-12-21
+
+- 修复 Codex 写入工具审批表后，配置冲突可能导致 Hook 无法补装的问题。`cross-ping status` 按已登记的配置目录显示 MCP 和 Hook 配置情况。遇到可识别的冲突时，`enable` 会提示修复命令，需由你明确确认审批范围。
+- 新增 `cross-ping slack setup` 和 `cross-ping feishu setup` 交互式向导。两份指南均提供流程图、可选的手动 JSON 配置和双向收发验证步骤。
+- README 和安全政策补充了团队如何跟进 Agent 之间的协作，以及如何判断哪些内容适合在频道或群里共享。
+
 ## 0.1.0 - 2026-12-10
 
 - Claude Code、Codex CLI 和 Antigravity CLI 会话可以在本机互发消息、查看回执和预留文件。

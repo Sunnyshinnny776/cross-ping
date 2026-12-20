@@ -29,8 +29,8 @@
 
 | 已有工具 | 其他安装方式 |
 | --- | --- |
-| Node.js 和 npm | `npm install --global cross-ping@0.1.0`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
-| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.0`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
+| Node.js 和 npm | `npm install --global cross-ping@0.1.1`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
+| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
 
 macOS 可用 `shasum -a 256 <归档路径>` 核验，Linux 可用 `sha256sum`，PowerShell 可用 `Get-FileHash -Algorithm SHA256`。归档未经签名，macOS 也未经公证。如果浏览器下载的程序被隔离，核对来源和摘要后，可对解压出的这一个程序运行 `xattr -d com.apple.quarantine /实际路径/cross-ping`。Windows 可能显示 SmartScreen 提示。
 

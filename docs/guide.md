@@ -29,8 +29,8 @@ Download the archive matching the table above and `SHA256SUMS` from the GitHub R
 
 | If you already use… | Alternative install |
 | --- | --- |
-| Node.js and npm | `npm install --global cross-ping@0.1.0`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
-| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.0`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
+| Node.js and npm | `npm install --global cross-ping@0.1.1`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
+| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
 
 Use `shasum -a 256 <archive>` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` in PowerShell. The archives are unsigned and the macOS binary is unnotarized. If macOS quarantines a browser download, verify the source and checksum, then remove the attribute from the extracted binary with `xattr -d com.apple.quarantine /path/to/cross-ping`. Windows may display a SmartScreen prompt.
 
