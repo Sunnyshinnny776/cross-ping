@@ -368,29 +368,69 @@ func runCodex(ctx context.Context, bin, home string, args ...string) ([]byte, er
 	return runProvider(ctx, bin, home, append(os.Environ(), "CODEX_HOME="+home), args...)
 }
 
-func applyCodexServer(ctx context.Context, home Home, action string, s serverEntry, allowed []string, report io.Writer) error {
+func mcpStatus(h Home) string {
+	if h.Provider == "codex" {
+		cfg, err := loadConfig(filepath.Join(h.Path, "config.toml"))
+		if err != nil {
+			return "unreadable"
+		}
+		span, _, err := inspectCodexConfig(string(cfg.before))
+		if err != nil {
+			return "conflict"
+		}
+		if span != nil {
+			return "managed"
+		}
+		return "missing"
+	}
+	file := filepath.Join(h.Path, "config", "mcp_config.json")
+	args := []string{"mcp", "--provider", "agy"}
+	if h.Provider == "claude" {
+		targets, err := claudeMCPTargets(h.Path, false)
+		if err != nil {
+			return "unreadable"
+		}
+		file, args = targets[0].file, []string{"mcp"}
+	}
+	entry, err := readClaudeServer(file)
+	if err != nil {
+		return "unreadable"
+	}
+	if entry == nil {
+		return "missing"
+	}
+	if entry.Command == "" || !slices.Equal(entry.Args, args) {
+		return "conflict"
+	}
+	return "present"
+}
+
+func applyCodexServer(ctx context.Context, home Home, action string, s serverEntry, allowed []string, report io.Writer, confirmCodex bool) error {
 	f, err := loadConfig(filepath.Join(home.Path, "config.toml"))
 	if err != nil {
 		return err
 	}
 	doc := string(f.before)
-	span, err := findCodexBlock(doc)
-	if err != nil {
-		return err
+	span, manualGrant, inspectErr := inspectCodexConfig(doc)
+	if inspectErr != nil && action == "enable" {
+		if original, tools := codexApprovalRepair(doc); tools != nil {
+			if !confirmCodex || !slices.Equal(tools, allowed) {
+				return fmt.Errorf("%w. Review Codex auto-approvals. To manage these tools and reinstall hooks for all registered Codex homes, run cross-ping enable --codex-approve %s", inspectErr, strings.Join(tools, ","))
+			}
+			doc = original
+			span, manualGrant, inspectErr = inspectCodexConfig(doc)
+		}
 	}
-	outside := doc
-	if span != nil {
-		outside = doc[:span.start] + span.leading + "\n" + span.retained + doc[span.end:]
-	}
-	manualGrant, inspectErr := inspectCodexDeclarations(outside, false)
 	if manualGrant {
 		fmt.Fprintf(report, "Manual share_files approval in %s was left in place. Cross-ping never auto-approves this tool.\n", f.path)
 	}
-	if inspectErr != nil && (action != "disable" || span != nil) {
-		return inspectErr
-	}
 	if action == "disable" && span == nil {
-		return nil
+		// Ignore unrelated declarations only when the markers really are absent.
+		_, err := findCodexBlock(doc)
+		return err
+	}
+	if inspectErr != nil {
+		return inspectErr
 	}
 	bin, lookup := providerBin("codex")
 	if lookup != nil && !errors.Is(lookup, exec.ErrNotFound) && !errors.Is(lookup, os.ErrNotExist) {

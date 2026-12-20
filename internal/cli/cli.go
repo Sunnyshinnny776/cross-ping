@@ -30,7 +30,7 @@ var sendUsage = func() string {
 
 var usage = `Usage: crossping <command> (also: cross-ping <command>)
 
-  enable [--approve <tools>] [--wake=on|off] [--edit-guard=on|off] [--home <provider>:<path> [--home-name <account>]]  Install Claude, Codex and agy hooks and MCP
+  enable [--approve <tools>] [--codex-approve <tools>] [--wake=on|off] [--edit-guard=on|off] [--home <provider>:<path> [--home-name <account>]]  Install Claude, Codex and agy hooks and MCP
   configure [--approve <tools>] [--wake=on|off] [--edit-guard=on|off]        Update wake and edit guard settings
   disable [--home <provider>:<path>]                     Remove integrations and abandon pending messages
   status                                                 Show the local state, sessions and recent receipts
@@ -85,11 +85,12 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 					feishuStopErr = feishu.Stop(ctx)
 					feishuJournalErr = feishu.CleanupEvents(ctx)
 				}
-				setupErr := setup.ApplyLocal(ctx, cmd, opts, homes, out)
+				setupErr := setup.ApplyLocal(ctx, cmd, opts, homes, out, false)
 				inboxErr := store.AbandonAll("cross-ping is off.")
 				return errors.Join(gateErr, stopErr, journalErr, feishuStopErr, feishuJournalErr, setupErr, inboxErr)
 			}
-			return setup.ApplyLocal(ctx, cmd, opts, homes, out)
+			_, confirmCodex := flags["codexApprove"]
+			return setup.ApplyLocal(ctx, cmd, opts, homes, out, confirmCodex)
 		})
 		if err == nil {
 			if cmd == "configure" {

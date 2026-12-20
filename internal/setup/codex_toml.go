@@ -4,8 +4,11 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/Sunnyshinnny776/cross-ping/internal/store"
 )
 
 const (
@@ -321,6 +324,92 @@ func findCodexBlock(doc string) (*blockSpan, error) {
 		return nil, errors.New("unmatched cross-ping start marker")
 	}
 	return span, nil
+}
+
+func inspectCodexConfig(doc string) (*blockSpan, bool, error) {
+	span, err := findCodexBlock(doc)
+	if err != nil {
+		return nil, false, err
+	}
+	outside := doc
+	if span != nil {
+		outside = doc[:span.start] + span.leading + "\n" + span.retained + doc[span.end:]
+	}
+	manual, err := inspectCodexDeclarations(outside, false)
+	return span, manual, err
+}
+
+// Only consider complete, canonical tool tables. Removing the added suffix
+// must reveal a previously valid block, including its original checksum.
+// Scan statements rather than matching text inside comments or strings.
+func codexApprovalRepair(doc string) (string, []string) {
+	const header = "[mcp_servers.cross-ping.tools."
+	type approval struct {
+		start, value, end int
+		inside            bool
+	}
+	var tables []approval
+	var names []string
+	inside, inTable := false, false
+	err := scanTOML(doc, func(start, end int, line string) error {
+		switch {
+		case line == blockStart:
+			inside = true
+		case line == blockEnd:
+			inside = false
+		case strings.HasPrefix(line, "["):
+			inTable = strings.HasPrefix(line, header)
+			if !inTable {
+				return nil
+			}
+			name := strings.TrimSuffix(strings.TrimPrefix(line, header), "]")
+			if !inside && name == "share_files" {
+				// The surrounding declaration stays user-owned.
+				inTable = false
+				return nil
+			}
+			if !store.IsApprovalTool(name) || slices.Contains(names, name) || line != header+name+"]" {
+				return errors.New("unexpected approval table")
+			}
+			names = append(names, name)
+			tables = append(tables, approval{start: start, value: end, inside: inside})
+		case inTable && line != "" && !strings.HasPrefix(line, "#"):
+			table := &tables[len(tables)-1]
+			if table.value != start || line != `approval_mode = "approve"` {
+				return errors.New("unexpected approval setting")
+			}
+			table.end = end
+		}
+		return nil
+	})
+	if err != nil || len(names) == 0 {
+		return "", nil
+	}
+	tools, err := store.ParseToolList(strings.Join(names, ","), "--codex-approve")
+	if err != nil {
+		return "", nil
+	}
+	for _, table := range slices.Backward(tables) {
+		if table.end == 0 {
+			return "", nil
+		}
+		start := table.start
+		if table.inside {
+			// A generated approval starts after a single blank line.
+			if strings.HasSuffix(doc[:start], "\r\n\r\n") {
+				start -= 2
+			} else if strings.HasSuffix(doc[:start], "\n\n") {
+				start--
+			} else {
+				return "", nil
+			}
+		}
+		doc = doc[:start] + doc[table.end:]
+		if span, _, err := inspectCodexConfig(doc); err == nil && span != nil {
+			return doc, tools
+		}
+	}
+	return "", nil
 }
 
 // setCodexBlock replaces an installed block in place or appends a new block.

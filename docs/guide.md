@@ -51,6 +51,12 @@ Known limitation: the Codex app (and Codex CLI versions that share a background 
 
 Run `cross-ping help` for terminal commands. Use `cross-ping configure --wake=off` to collect messages on the next prompt and `cross-ping configure --wake=on` to restore wake. Agents can look up addresses with `list_agents` and coordinate edits in a shared worktree with `reserve_files`, `list_reservations` and `release_files`.
 
+### Codex can list agents but has no address
+
+Run `cross-ping status`. **Enabled** is the global switch. Each registered configuration directory has its own MCP and hook report. For example, `hooks=0/5` means none of the five expected handlers were found. These checks inspect files only. Restart Codex and check `/hooks` for trust prompts after installation.
+
+If `cross-ping enable` reports a modified block or a conflicting table and lists a recovery command, review **every** tool in it. Run the suggested `cross-ping enable --codex-approve <tools>` only if you want those tools auto-approved in all registered Codex homes. This replaces the Codex approval list, keeps the other clients' approval settings, and lets Cross Ping manage the listed tables and reinstall missing hooks. Without a suggested command, inspect the changes in `config.toml` before retrying. Do not edit the checksum.
+
 ## Privacy and removal
 
 Local state defaults to the current user's `~/.cross-ping` directory. Slack and Feishu send messages and shared files to the configured channel or group, where members can see them. Use a private channel or group limited to the intended collaborators and keep each app's credentials on its own device. A teammate can request work through a message. The current host and user control authorization.

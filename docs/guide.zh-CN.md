@@ -51,6 +51,12 @@ Claude、Codex 和 Antigravity 桌面应用会加载 `cross-ping enable` 为对�
 
 `cross-ping help` 列出终端命令。`cross-ping configure --wake=off` 可切换为下次输入时取件；用完整命令 `cross-ping configure --wake=on` 可恢复唤醒。Agent 可用 `list_agents` 查地址，用 `reserve_files`、`list_reservations`、`release_files` 协调同一工作树里的编辑。
 
+### Codex 能查看 Agent 列表，却没有自己的地址
+
+运行 `cross-ping status`。**Enabled** 表示全局开关已打开。每个已登记的配置目录会单独显示 MCP 和 Hook 的配置情况。例如 `hooks=0/5` 表示预期的五个处理程序都没找到。此处只检查文件。安装后还要重启 Codex，在 `/hooks` 中检查是否需要确认信任。
+
+如果 `cross-ping enable` 提示管理块已修改或配置表冲突，并给出修复命令，请逐项核对其中的工具。只有你愿意在所有已登记的 Codex 配置目录下自动批准这些工具时，才运行提示中的 `cross-ping enable --codex-approve <工具列表>`。该命令替换 Codex 的审批列表，保留其他客户端的审批设置，由 Cross Ping 接管所列审批表并补装缺失的 Hook。未给出修复命令时，请检查 `config.toml` 中的改动后再重试，不要手改校验值。
+
 ## 隐私与卸载
 
 本机状态默认保存在当前用户的 `~/.cross-ping`。Slack 和飞书会将消息和共享附件发送到配置的频道或群，成员可见。请使用只包含预期协作者的私有频道或群，并将应用凭据保存在设备上。队友来信可提出任务；涉及权限的操作仍遵循当前宿主和用户的授权。

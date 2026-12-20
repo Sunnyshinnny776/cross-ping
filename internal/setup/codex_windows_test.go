@@ -119,7 +119,7 @@ func TestWindowsProviderHookSetup(t *testing.T) {
 	var report bytes.Buffer
 	opts := store.Options{Wake: true, EditGuard: true}
 	for range 2 {
-		if err := ApplyLocal(t.Context(), "enable", opts, nil, &report); err != nil {
+		if err := ApplyLocal(t.Context(), "enable", opts, nil, &report, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -168,10 +168,10 @@ func TestWindowsProviderHookSetup(t *testing.T) {
 	if err != nil || len(homes) != 3 {
 		t.Fatal(homes, err)
 	}
-	if missing, err := MissingHookBinaries(); err != nil || len(missing) > 0 {
+	if missing, err := ReportInstallations(io.Discard, opts); err != nil || len(missing) > 0 {
 		t.Fatal(missing, err)
 	}
-	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	if !sameJSON([]byte(fixture(t, path)), []byte(before)) || !sameJSON([]byte(fixture(t, foreign)), []byte(originalClaude)) {
@@ -198,7 +198,7 @@ func TestWindowsProviderHookSetup(t *testing.T) {
 	}
 	writeFixture(t, path, string(changed))
 	report.Reset()
-	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(fixture(t, path), "--changed") || !strings.Contains(report.String(), "left in place") {
@@ -237,7 +237,7 @@ func TestWindowsCodexLegacyHookTimeout(t *testing.T) {
 	t.Setenv("CROSS_PING_SKIP_MCP", "1")
 	opts := store.Options{Wake: true, EditGuard: true}
 	var report bytes.Buffer
-	if err := ApplyLocal(t.Context(), "enable", opts, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "enable", opts, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(e.CodexHome, "hooks.json")
@@ -247,14 +247,14 @@ func TestWindowsCodexLegacyHookTimeout(t *testing.T) {
 	}
 	writeFixture(t, path, strings.ReplaceAll(current, `"timeout": 30`, `"timeout": 10`))
 	report.Reset()
-	if err := ApplyLocal(t.Context(), "enable", opts, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "enable", opts, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := fixture(t, path); got != current || strings.Contains(report.String(), "Modified cross-ping entry") {
 		t.Fatal(report.String(), got)
 	}
 	writeFixture(t, path, strings.ReplaceAll(current, `"timeout": 30`, `"timeout": 10`))
-	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report); err != nil {
+	if err := ApplyLocal(t.Context(), "disable", opts, nil, &report, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Lstat(path); !os.IsNotExist(err) {

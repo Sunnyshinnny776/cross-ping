@@ -67,19 +67,19 @@ func printStatus(out io.Writer) error {
 	} else if _, err = fmt.Fprintf(out, "Private attachments: %s (files: %d)\n", core.FormatStorageBytes(usage.Bytes), usage.Files); err != nil {
 		return err
 	}
+	opts := store.CurrentOptions()
 	if state == "Enabled" {
-		opts := store.CurrentOptions()
 		if _, err = fmt.Fprintf(out, "Options: wake=%t edit-guard=%t claude-allow=%v codex-approve=%v\n", opts.Wake, opts.EditGuard, opts.ClaudeAllow, opts.CodexApprove); err != nil {
 			return err
 		}
-		missing, err := setup.MissingHookBinaries()
-		if err != nil {
+	}
+	missing, err := setup.ReportInstallations(out, opts)
+	if err != nil {
+		return err
+	}
+	for _, path := range missing {
+		if _, err = fmt.Fprintf(out, "Missing hook executable %s. Rerun cross-ping enable.\n", path); err != nil {
 			return err
-		}
-		for _, path := range missing {
-			if _, err = fmt.Fprintf(out, "Missing hook executable %s. Rerun cross-ping enable.\n", path); err != nil {
-				return err
-			}
 		}
 	}
 	if err = printSessions(out, false); err != nil {
