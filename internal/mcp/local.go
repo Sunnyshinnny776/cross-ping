@@ -36,7 +36,14 @@ type LocalBackend interface {
 
 type localBackend struct{}
 
-func NewLocalServer(version string) Server                       { return Server{Version: version, Backend: localBackend{}} }
+func NewLocalServer(version string) Server {
+	s := Server{Version: version, Backend: localBackend{}}
+	if s.Backend.HostProvider() == proc.ProviderChatGPT {
+		s.chat = &chatConnection{host: desktopHost}
+	}
+	return s
+}
+
 func (localBackend) Enabled() bool                               { return store.Enabled() }
 func (localBackend) Identify(id *string) (store.Session, error)  { return core.Identify(id) }
 func (localBackend) Online() ([]store.Session, error)            { return store.Online() }

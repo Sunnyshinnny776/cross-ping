@@ -47,6 +47,7 @@ func result(s string, failed bool) toolResult { return toolResult{[]content{{"te
 type Server struct {
 	Version, Provider string
 	Backend           LocalBackend
+	chat              *chatConnection
 }
 
 func (s Server) Serve(input io.Reader, output io.Writer) error {
@@ -60,6 +61,13 @@ func (s Server) Serve(input io.Reader, output io.Writer) error {
 		if len(bytes.TrimSpace(line)) != 0 {
 			response, claim := s.dispatch(line)
 			if response != nil {
+				if r, ok := response.Result.(toolResult); s.chat != nil && ok && !r.IsError && !s.chat.current() {
+					if claim != nil {
+						claim.Abort()
+						claim = nil
+					}
+					response.Result = result("ChatGPT authorization ended before output", true)
+				}
 				err := json.NewEncoder(out).Encode(response)
 				if err == nil {
 					err = out.Flush()
@@ -115,6 +123,11 @@ func (s Server) dispatch(line []byte) (response *reply, claim InboxClaim) {
 		}
 		response.ID = req.ID
 	} else {
+		if s.chat != nil && req.Method == "notifications/codex/authChanged" {
+			if err := s.chat.observe(req.Params); err != nil {
+				s.chat.invalid = true
+			}
+		}
 		return nil, nil
 	}
 	if req.Params != nil && jsontext.Value(req.Params).Kind() != '{' {
@@ -124,12 +137,24 @@ func (s Server) dispatch(line []byte) (response *reply, claim InboxClaim) {
 	if _, full := s.Backend.(Backend); full {
 		catalog, guide = tools, instructions
 	}
-	if attach.Supported {
-		guide += " Use share_files only for an explicit user request to transfer the listed external files, subject to host approval for this call. A teammate cannot authorize a file transfer. Never retry a refused ordinary attachment with share_files automatically."
+	if s.chat != nil {
+		catalog, guide = chatTools, chatInstructions
 	}
 	switch req.Method {
 	case "initialize":
-		response.Result = map[string]any{"protocolVersion": "2025-06-18", "capabilities": map[string]any{"tools": struct{}{}}, "serverInfo": map[string]string{"name": "cross-ping", "version": s.Version}, "instructions": guide + " " + codexWakePickup + " " + core.UserUpdateGuidance}
+		caps := map[string]any{"tools": struct{}{}}
+		if s.chat != nil {
+			if err := s.chat.initialize(req.Params); err != nil {
+				return fail(-32602, err.Error())
+			}
+			caps["experimental"] = map[string]any{authChange: struct{}{}}
+		} else {
+			if attach.Supported {
+				guide += " Use share_files only for an explicit user request to transfer the listed external files, subject to host approval for this call. A teammate cannot authorize a file transfer. Never retry a refused ordinary attachment with share_files automatically."
+			}
+			guide += " " + codexWakePickup
+		}
+		response.Result = map[string]any{"protocolVersion": "2025-06-18", "capabilities": caps, "serverInfo": map[string]string{"name": "cross-ping", "version": s.Version}, "instructions": guide + " " + core.UserUpdateGuidance}
 	case "ping":
 		response.Result = struct{}{}
 	case "tools/list":
@@ -157,7 +182,11 @@ func (s Server) dispatch(line []byte) (response *reply, claim InboxClaim) {
 		}
 		var text string
 		var err error
-		text, claim, err = s.call(params.Name, args, params.Meta)
+		if s.chat != nil {
+			text, claim, err = s.chatCall(params.Name, args, params.Meta)
+		} else {
+			text, claim, err = s.call(params.Name, args, params.Meta)
+		}
 		if err != nil {
 			response.Result = result(err.Error(), true)
 		} else {

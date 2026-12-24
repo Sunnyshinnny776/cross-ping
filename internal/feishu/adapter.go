@@ -91,7 +91,7 @@ func runAdapter(ctx context.Context, l layout, auto bool) error {
 }
 
 func newAdapter(w *worker, cfg config, c *Client) *adapter {
-	return &adapter{worker: w, config: cfg, client: c, online: store.Online, outbox: claimOutbox,
+	return &adapter{worker: w, config: cfg, client: c, online: store.ChannelOnline, outbox: claimOutbox,
 		rosterInterval: rosterCheck, settle: rosterSettle}
 }
 

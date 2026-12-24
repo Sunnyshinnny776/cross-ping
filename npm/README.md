@@ -4,7 +4,7 @@ Build the six release archives once, then use the same native files for npm. Fro
 
 ```sh
 work=$(mktemp -d)
-scripts/build-release.sh 0.1.1 "$work/archives"
+scripts/build-release.sh 0.1.2 "$work/archives"
 npm_config_offline=true npm_config_ignore_scripts=true npm_config_cache="$work/cache" \
   python3 npm/pack.py "$work/archives" "$work/packages"
 python3 npm/verify-install.py "$work/packages"

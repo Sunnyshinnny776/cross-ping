@@ -67,6 +67,9 @@ var appHost = proc.AppHost
 
 // Live reports whether a session is online.
 func Live(s Session) bool {
+	if s.Provider == proc.ProviderChatGPT {
+		return liveChatGPT(s)
+	}
 	if s.HostPID > 0 {
 		if !proc.Alive(s.HostPID) {
 			return false
@@ -132,6 +135,19 @@ func Online() ([]Session, error) {
 	}
 	sort.SliceStable(live, func(i, j int) bool { return live[i].StartedAt < live[j].StartedAt })
 	return live, nil
+}
+
+// ChannelOnline also limits inbound routing, including requests that already
+// know the address and never read the published directory.
+func ChannelOnline() ([]Session, error) {
+	rows, err := Online()
+	var visible []Session
+	for _, s := range rows {
+		if s.Provider != proc.ProviderChatGPT {
+			visible = append(visible, s)
+		}
+	}
+	return visible, err
 }
 
 // withNoticeName gives an online record written before notice names existed its notice name, under
@@ -215,7 +231,9 @@ func Upsert(r Registration) (Session, error) {
 			session.HostName = ""
 			if session.Provider == proc.ProviderAgy && appHost(r.HostPID) {
 				session.HostName = proc.AppHostName
-			} else if argv, ok := proc.Arguments(r.HostPID); ok && proc.MatchesProvider(session.Provider, argv) {
+			} else if argv, ok := proc.Arguments(r.HostPID); ok && (session.Provider == proc.ProviderChatGPT || proc.MatchesProvider(session.Provider, argv)) {
+				// Older readers verify unknown providers by host name and
+				// start time. ChatGPT verifies the executor at MCP startup.
 				session.HostName = proc.HostName(argv)
 			}
 		}

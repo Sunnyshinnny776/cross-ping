@@ -37,6 +37,10 @@ var hostVariables = []struct{ name, provider string }{
 // layer identifies the caller it returns ErrNoIdentity. Nothing is cached.
 func Identify(explicitID *string) (store.Session, error) {
 	provider, pid, hostFound := hostOf()
+	if provider == proc.ProviderChatGPT {
+		// Only a verified MCP call can identify an executor's conversation.
+		return store.Session{}, ErrNoIdentity
+	}
 	if explicitID != nil {
 		session, ok := store.Read(*explicitID)
 		switch {

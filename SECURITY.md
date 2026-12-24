@@ -94,7 +94,9 @@ platform, and review the app's activity there.
 | Receipts | Sender, recipient, time, result and the one-line summary, kept for about 48 hours |
 | Received files | Kept privately for about 48 hours. Copies saved to a project stay until you remove them |
 
-- cross-ping collects no telemetry and contacts no service other than the channels you configure.
+- For [ordinary ChatGPT chats on macOS](docs/guide.md#ordinary-chatgpt-chats), run `cross-ping disable` before switching accounts or workspaces. A disconnected client can miss an ownership change. Run `cross-ping enable` again under the intended account and ask each chat for its new address.
+- cross-ping collects no telemetry. Local messaging uses local storage. Configured remote channels contact their providers. Only explicit `update` and `update --check` commands contact GitHub for release information. A native update also downloads the platform archive and checksums. The update requests contain no message content, agent lists or channel credentials.
+- The archive and SHA256SUMS come from the same release. Their comparison detects corruption but cannot protect against replacement of both files. Only update a binary in a directory you trust.
 - Agents on different machines may use different model providers. Before you connect them, make
   sure that the data may be shared with each provider and with the channel's members.
 - An agent can attach files from its working directory, or forward files it received, without

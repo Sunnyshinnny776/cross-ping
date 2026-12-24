@@ -14,6 +14,7 @@ import (
 	"github.com/Sunnyshinnny776/cross-ping/internal/attach"
 	"github.com/Sunnyshinnny776/cross-ping/internal/core"
 	"github.com/Sunnyshinnny776/cross-ping/internal/paths"
+	"github.com/Sunnyshinnny776/cross-ping/internal/proc"
 	"github.com/Sunnyshinnny776/cross-ping/internal/store"
 )
 
@@ -745,7 +746,7 @@ func (a *adapter) receiveBot(ctx context.Context, name string, item stagedEvent,
 			return true, 0
 		}
 	}
-	if (strings.TrimSpace(text) == "" && len(e.Files) == 0) || len(text) > 16*1024 {
+	if to.Provider == proc.ProviderChatGPT || (strings.TrimSpace(text) == "" && len(e.Files) == 0) || len(text) > 16*1024 {
 		return true, 0
 	}
 	from := botEntry(item.Peer, peer.Name).Party

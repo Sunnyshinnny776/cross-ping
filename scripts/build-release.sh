@@ -81,7 +81,7 @@ for os in darwin linux windows; do
         binary=cross-ping
         [[ $os != windows ]] || binary=cross-ping.exe
         CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" GOFLAGS= GOWORK=off \
-            build_native -trimpath -ldflags "-X main.version=$version" -o "$payload/$binary" ./cmd/cross-ping
+            build_native -trimpath -ldflags "-X main.version=$version -X github.com/Sunnyshinnny776/cross-ping/internal/update.archiveVersion=$version" -o "$payload/$binary" ./cmd/cross-ping
         if [[ $os == windows ]]; then
             printf '%s\r\n' '@echo off' '"%~dp0cross-ping.exe" %*' 'exit /b %errorlevel%' > "$payload/crossping.cmd"
             cp "${notices[@]}" "$payload/"

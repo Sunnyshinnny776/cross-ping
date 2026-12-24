@@ -366,3 +366,15 @@ func TestFeishuDispatch(t *testing.T) {
 		t.Fatal("feishu status was not dispatched:", rc, out, d)
 	}
 }
+
+func TestUpdateUsage(t *testing.T) {
+	testenv.New(t)
+	for _, args := range [][]string{{"update", "--force"}, {"update", "--check", "extra"}, {"update", "v0.1.0"}} {
+		if rc, _, d := invoke(t, "", args...); rc != 2 || !strings.Contains(d, "update [--check]") {
+			t.Fatal(rc, d)
+		}
+	}
+	if rc, s, _ := invoke(t, "", "help"); rc != 0 || !strings.Contains(s, "update [--check]") {
+		t.Fatal(rc, s)
+	}
+}

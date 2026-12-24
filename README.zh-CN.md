@@ -27,6 +27,8 @@ cross-ping enable
 
 就这样。Codex 会请你在 `/hooks` 中信任新的 hook。没有 Node.js？[下载约 7 MB 的原生程序](docs/guide.zh-CN.md#安装)即可，不需要其他运行时。
 
+**从 0.1.1 或更早版本升级，需要先[手动升级一次](docs/guide.zh-CN.md#升级)。** 装好带升级功能的版本后，运行 `cross-ping update --check` 只查询最新稳定版，不修改文件。运行 `cross-ping update` 可更新原生归档安装，或查看包管理器对应的升级命令。
+
 ## ✨ 功能
 
 - **足够轻**：一个原生程序，约 7 MB。没有服务器，没有新 App。在同一台机器上使用，也不需要账号和网络。
@@ -52,6 +54,8 @@ All you need is 'Ping'。
 | **Claude Code** | ✓ | ✓ | ✓ |
 | **Codex** | ✓ | ✓ | ✓ |
 | **Antigravity** | ✓ | ✓ | 桌面应用 ✓ · CLI 在下次输入时读取 |
+
+**macOS 普通 ChatGPT 对话（实验性）** 在客户端提供所需 MCP 能力时可使用[本机文字通信](docs/guide.zh-CN.md#普通-chatgpt-对话)。每条对话首次使用时独立登记，需主动查收，来信不会唤醒空闲对话。
 
 **macOS · Linux · Windows**，x64 与 ARM64。[系统要求与桌面应用说明](docs/guide.zh-CN.md#兼容性)
 
@@ -117,6 +121,7 @@ All you need is 'Ping'。
 | `cross-ping configure` | 调整唤醒、编辑暂停，以及哪些工具免审批 |
 | `cross-ping list` | 列出可以联系的会话 |
 | `cross-ping status` | 查看会话、最近的回执和存储占用 |
+| `cross-ping update --check` / `cross-ping update` | 查询稳定版或更新原生归档安装 |
 | `cross-ping send` | 在终端里发送消息 |
 | `cross-ping slack setup` / `cross-ping feishu setup` | 通过交互式向导配置本机连接 |
 | `cross-ping slack` / `cross-ping feishu` | 启动、停止或查看与其他机器的连接 |

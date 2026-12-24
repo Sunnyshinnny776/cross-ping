@@ -15,9 +15,11 @@ import (
 	"github.com/Sunnyshinnny776/cross-ping/internal/feishu"
 	"github.com/Sunnyshinnny776/cross-ping/internal/hook"
 	"github.com/Sunnyshinnny776/cross-ping/internal/mcp"
+	"github.com/Sunnyshinnny776/cross-ping/internal/proc"
 	"github.com/Sunnyshinnny776/cross-ping/internal/setup"
 	"github.com/Sunnyshinnny776/cross-ping/internal/slack"
 	"github.com/Sunnyshinnny776/cross-ping/internal/store"
+	"github.com/Sunnyshinnny776/cross-ping/internal/update"
 )
 
 var sendUsage = func() string {
@@ -37,6 +39,7 @@ var usage = `Usage: crossping <command> (also: cross-ping <command>)
   list                                                   List local sessions and remote (Slack/Feishu) recipients
   ` + sendUsage + `        Send a message to a session or reply in its bound thread
   attachments prune                                      Remove expired private attachment batches
+  update [--check]                                       Install a stable archive update or check without changing files
   slack setup                                            Configure Slack interactively in a terminal
   slack <start|stop|status|run>                          Manage the Slack adapter
   feishu setup                                           Configure Feishu interactively in a terminal
@@ -59,6 +62,11 @@ func Run(ctx context.Context, version string, args []string, in io.Reader, out, 
 		_, err = fmt.Fprintln(out, version)
 	case "help", "-h", "--help":
 		_, err = fmt.Fprintln(out, usage)
+	case "update":
+		if len(args) > 1 || len(args) == 1 && args[0] != "--check" {
+			return usageError("Usage: cross-ping update [--check]")
+		}
+		err = update.Run(ctx, version, len(args) == 1, out)
 	case "enable", "configure", "disable":
 		homes, rest, e := setup.ParseHomes(cmd, args)
 		if e != nil {
@@ -316,6 +324,9 @@ func sendText(send sendArguments, out io.Writer) error {
 		sender, err = core.ResolveTarget(send.from, online, nil)
 		if err != nil {
 			return err
+		}
+		if sender.Provider == proc.ProviderChatGPT {
+			return errors.New("Send from ChatGPT using its own send_message tool.")
 		}
 	}
 	remote, err := directory.ForTarget(send.to, directory.Current)

@@ -110,7 +110,16 @@ func SetEnabled(on bool, o Options) error {
 		return err
 	}
 	if !on {
-		return removeFile(path)
+		return WithLock("chatgpt", func() error {
+			if err := removeFile(path); err != nil {
+				return err
+			}
+			root, err := paths.StateDir()
+			if err != nil {
+				return err
+			}
+			return removeFile(filepath.Join(root, "chatgpt.json"))
+		})
 	}
 	if err := paths.Prepare(filepath.Dir(path)); err != nil {
 		return err

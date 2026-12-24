@@ -2,6 +2,17 @@
 
 English | [简体中文](./CHANGELOG.zh-CN.md)
 
+## 0.1.2 - 2026-12-24
+
+### Features
+
+- Added `cross-ping update --check` and `cross-ping update` for stable release checks, native archive updates and manual package-manager guidance.
+- Added experimental local text messaging for ordinary ChatGPT conversations on macOS. Each chat gets its own address on first use, even when several chats share a project.
+
+### Fixes
+
+- Fixed an issue where an older Cross Ping process could remove an active ChatGPT session from the local directory during an upgrade.
+
 ## 0.1.1 - 2026-12-21
 
 - Fixed a Codex setup conflict that could leave hooks missing when Codex added tool approval tables. `cross-ping status` reports MCP and hook configuration for each registered home. For recognized conflicts, `enable` suggests a repair that requires your explicit approval.

@@ -29,12 +29,28 @@
 
 | 已有工具 | 其他安装方式 |
 | --- | --- |
-| Node.js 和 npm | `npm install --global cross-ping@0.1.1`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
-| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
+| Node.js 和 npm | `npm install --global cross-ping@0.1.2`。保留可选依赖。npm 安装的是同一个原生程序，终端启动器使用 Node.js。 |
+| Go 1.27 或更高版本 | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.2`。从开发源码安装可运行 `go install ./cmd/cross-ping`，并将 Go 的二进制目录加入 `PATH`。macOS 12 请使用原生包。 |
 
 macOS 可用 `shasum -a 256 <归档路径>` 核验，Linux 可用 `sha256sum`，PowerShell 可用 `Get-FileHash -Algorithm SHA256`。归档未经签名，macOS 也未经公证。如果浏览器下载的程序被隔离，核对来源和摘要后，可对解压出的这一个程序运行 `xattr -d com.apple.quarantine /实际路径/cross-ping`。Windows 可能显示 SmartScreen 提示。
 
 hook 使用已安装原生程序的绝对路径。移动程序或切换 npm 全局安装目录后，请在新位置重新运行 `cross-ping enable`。
+
+## 升级
+
+**0.1.1 及更早版本没有升级命令。** 请按原安装方式手动升级到 0.1.2。
+
+| 原安装方式 | 手动升级步骤 |
+| --- | --- |
+| 原生归档 | 按[安装](#安装)中的步骤下载和校验新版归档，在原位置替换程序。Windows 手动替换前，请先关闭正在使用该程序的客户端。 |
+| npm | 全局安装运行 `npm install --global cross-ping@latest`。项目安装在项目目录运行 `npm install cross-ping@latest`。 |
+| Go | 运行 `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@latest`。 |
+
+用 `cross-ping version` 核对版本。如果之前已经启用，重新运行 `cross-ping enable` 刷新接入配置。重启使用 MCP 的客户端以及正在运行的 Slack、飞书中继，检查 `cross-ping status` 和客户端的 Hook 信任提示。
+
+带升级功能的版本支持 `cross-ping update --check`，仅向 GitHub 查询最新稳定版，不下载归档、不修改文件，也不在后台检查。`cross-ping update` 只替换能确认来源的原生归档安装。它用 SHA256SUMS 校验归档，替换后核对新版程序的版本。之前已启用时，会沿用原有选项重新执行 `enable`。校验清单和归档来自同一份发布，可发现下载损坏，无法防范两者同时被篡改。npm、Go 和来源不明的安装均由用户手动升级，程序不会代为执行包管理器命令。
+
+升级不会中断正在运行的客户端和中继，请手动重启它们以加载新版本。版本核对失败时，程序会尝试恢复旧文件。Windows 需要先把运行中的程序移到备份位置。替换中断时，先核对报错中的备份位置和程序旁的 `.cross-ping-update-*` 目录。程序旁的锁目录用于防止并发替换，在 macOS 和 Linux 上名为 `cross-ping.update`，在 Windows 上名为 `cross-ping.exe.update`。仅在确认没有升级任务且已检查备份后才可移除。若程序已更新但配置刷新失败，新文件会保留，请查阅 `cross-ping status`，解决提示的配置问题后再运行 `cross-ping enable`。
 
 ## 第一次收发
 
@@ -50,6 +66,18 @@ Claude、Codex 和 Antigravity 桌面应用会加载 `cross-ping enable` 为对�
 已知限制：Codex 应用（以及共用后台 app-server 的 Codex CLI 版本）和 Antigravity 应用在一个后台进程里运行多个对话。在应用里关闭或删除对话，并不会结束它的 Cross Ping 会话，它会一直列在通讯录里，直到退出应用。在此之前，已关闭的 Codex 对话收到新消息仍会被唤醒并调用一次模型；发给已删除 Antigravity 对话的消息会停在待收状态，应用退出后再结算。
 
 `cross-ping help` 列出终端命令。`cross-ping configure --wake=off` 可切换为下次输入时取件；用完整命令 `cross-ping configure --wake=on` 可恢复唤醒。Agent 可用 `list_agents` 查地址，用 `reserve_files`、`list_reservations`、`release_files` 协调同一工作树里的编辑。
+
+### 普通 ChatGPT 对话
+
+实验性接入面向 macOS 桌面端的普通对话，复用 `cross-ping enable` 为 Codex 配置的本地 MCP。客户端需要向对话提供该服务，并通过内置的远程执行器传入对话标识和授权通知。部分对话可能没有加载本地工具。
+
+1. 在每条对话里说「请用 Cross Ping 列出本机 Agent，告诉我自己的地址」。第一次有效工具调用会登记当前对话。同一项目可以有多条对话，也可以不绑定项目。只打开对话不会登记。调用时省略 `session_id`。
+2. 将包含短码的完整地址告诉本机另一个 Agent，让它发送文字。回到 ChatGPT 说「请查收我的 Cross Ping 信箱，并回复发件人」。整个流程使用 `list_agents`、`send_message` 和 `check_inbox`。
+3. 继续主动查收回复。标为 `recent` 的对话曾使用过服务，可能已经空闲或关闭。消息在领取或过期前保持待收。来信不会唤醒空闲对话。此入口不支持附件、文件预留、Slack 或飞书通信。
+
+执行器和授权持续有效时，重连 MCP 进程可以保留原地址。执行器重启、检测到归属变化或停用 Cross Ping 后，原地址失效，未取消息不会转入新地址。发送前请重新查询地址。断连期间可能漏掉归属变化，切换账号或工作区前请先停用 Cross Ping，再在目标账号下重新启用。工具不可用或身份不明确时，请勿填入其他对话的 ID。
+
+如果升级或移动程序后，原对话提示工具不可用，请先在 **Settings → MCP servers** 中检查服务是否启用。原对话可能仍在使用旧路径。重启应用前，可以先新建对话尝试列出本机 Agent。新对话有独立的地址和信箱。
 
 ### Codex 能查看 Agent 列表，却没有自己的地址
 
