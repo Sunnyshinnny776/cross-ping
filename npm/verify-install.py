@@ -234,9 +234,11 @@ def verify(packages):
             thread.join()
         env["npm_config_offline"] = "true"
 
+        # npm requires an explicit distribution tag even for a prerelease dry run.
+        tag = ["--tag", "next"] if "-" in main["version"].split("+", 1)[0] else []
         for name in [*main["optionalDependencies"], main["name"]]:
             tgz = packages / f"{name}-{main['version']}.tgz"
-            out, _ = run([npm, "publish", "--dry-run", "--ignore-scripts", "--json", tgz], env, root)
+            out, _ = run([npm, "publish", "--dry-run", *tag, "--ignore-scripts", "--json", tgz], env, root)
             check_publish_report(json.loads(out), name, tgz.name)
         prefix = root / "offline prefix"
         install(prefix, "--include=optional")

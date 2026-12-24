@@ -29,12 +29,28 @@ Download the archive matching the table above and `SHA256SUMS` from the GitHub R
 
 | If you already use… | Alternative install |
 | --- | --- |
-| Node.js and npm | `npm install --global cross-ping@0.1.1`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
-| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.1`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
+| Node.js and npm | `npm install --global cross-ping@0.1.2`. Keep optional dependencies enabled. npm installs the same native executable. Its terminal launcher uses Node.js. |
+| Go 1.27+ | `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@v0.1.2`. For a development checkout, run `go install ./cmd/cross-ping`. Add your Go binary directory to `PATH`. On macOS 12 use the release archive. |
 
 Use `shasum -a 256 <archive>` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` in PowerShell. The archives are unsigned and the macOS binary is unnotarized. If macOS quarantines a browser download, verify the source and checksum, then remove the attribute from the extracted binary with `xattr -d com.apple.quarantine /path/to/cross-ping`. Windows may display a SmartScreen prompt.
 
 Hooks use the absolute path of the installed native executable. If you move it or switch npm prefixes, rerun `cross-ping enable` from the new installation.
+
+## Upgrading
+
+**Versions through 0.1.1 have no update command.** To install 0.1.2, upgrade manually using your original installation method.
+
+| Original installation | Manual upgrade |
+| --- | --- |
+| Native archive | Follow [Installation](#installation) to download and verify the new archive. Replace the executable at its existing location. On Windows, close clients that are using it before manual replacement. |
+| npm | Run `npm install --global cross-ping@latest`. For a project install, run `npm install cross-ping@latest` in that project. |
+| Go | Run `go install github.com/Sunnyshinnny776/cross-ping/cmd/cross-ping@latest`. |
+
+Check `cross-ping version`. If Cross Ping was enabled, run `cross-ping enable` again to refresh the integrations. Restart the clients running the MCP server and any active Slack or Feishu workers. Check `cross-ping status` and the client's hook trust prompts.
+
+On builds with the updater, `cross-ping update --check` queries GitHub for the latest stable release without downloading an archive or changing files. Nothing checks in the background. `cross-ping update` updates only a recognized native release installation. It checks the archive against SHA256SUMS, verifies the installed version and reruns `enable` with the saved options if previously enabled. Both files come from the same release, so this detects corruption but cannot authenticate a compromised release. npm, Go and unrecognized installations require manual action. The updater never runs a package manager for you.
+
+The command leaves running clients and workers alone. Restart them to pick up the new version. If the version check fails, Cross Ping attempts to restore the previous executable. On Windows the running file must first be moved aside. If replacement is interrupted, check the reported backup location and any `.cross-ping-update-*` directory beside the program before retrying. The lock directory beside the executable is named `cross-ping.update` on macOS and Linux or `cross-ping.exe.update` on Windows. It prevents simultaneous replacements. Remove it only after confirming no update is running and checking the backup. If refreshing integrations fails, the new binary remains installed. Inspect `cross-ping status`, correct the reported configuration issue and rerun `cross-ping enable`.
 
 ## Your first message
 
@@ -50,6 +66,18 @@ The Claude, Codex and Antigravity desktop apps load the same hooks and MCP that 
 Known limitation: the Codex app (and Codex CLI versions that share a background app-server) and the Antigravity app run several conversations in one background process. Closing or deleting a conversation in the app does not end its Cross Ping session. It stays listed until you quit the app. Until then a closed Codex conversation can still be woken by a new message and run a model turn. A message to a deleted Antigravity conversation stays pending and is settled after the app exits.
 
 Run `cross-ping help` for terminal commands. Use `cross-ping configure --wake=off` to collect messages on the next prompt and `cross-ping configure --wake=on` to restore wake. Agents can look up addresses with `list_agents` and coordinate edits in a shared worktree with `reserve_files`, `list_reservations` and `release_files`.
+
+### Ordinary ChatGPT chats
+
+Experimental support targets ordinary chats in the macOS desktop app. It uses the local Cross Ping MCP server configured by `cross-ping enable` for Codex. The app must expose that server to the chat and provide conversation metadata and authorization notifications through its bundled remote executor. Some chats may not load local tools.
+
+1. In each chat, ask “Use Cross Ping to list local agents and tell me my address.” The first valid tool call registers that chat. Chats can share a project or have no project. Opening a chat alone does not register it. Leave `session_id` out of tool calls.
+2. Give another local agent the full address, including the short code. Ask it to send a text message. In ChatGPT, ask “Check my Cross Ping inbox and reply to the sender.” Use `list_agents`, `send_message` and `check_inbox` for this workflow.
+3. Check for replies explicitly. A chat marked `recent` has used the service. It may be idle or closed. Messages stay pending until pickup or expiry. There is no idle wake, attachment transfer, edit reservation, Slack or Feishu routing for these chats.
+
+Reconnecting the MCP process can preserve an address while the same executor and authorization remain active. An executor restart, a detected owner change, or disabling Cross Ping invalidates old addresses. Uncollected messages do not move to a new address. List agents again before sending. To switch accounts or workspaces, disable Cross Ping first, then enable it again under the intended account. The app may miss an ownership change while disconnected. If the tool or session identity is unavailable, do not supply another chat's ID.
+
+If a chat reports that the tool is unavailable after an upgrade or a change to the executable path, check **Settings → MCP servers**. An existing chat may still use the old path. Try listing agents in a new chat before restarting the app. The new chat has its own address and inbox.
 
 ### Codex can list agents but has no address
 

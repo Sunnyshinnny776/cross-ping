@@ -192,6 +192,12 @@ func (s Server) directory(self store.Session) (string, error) {
 		}
 		lines = append(lines, line+" · Notice label: "+core.NoticeLabel(core.LocalParty(l)))
 	}
+	if s.chat != nil {
+		if store.PendingCount(self.Session) > 0 {
+			lines = append(lines, "Pending mail. Use check_inbox to collect it.")
+		}
+		return strings.Join(lines, "\n"), nil
+	}
 	remote, err := s.Backend.RemoteDirectory()
 	for _, entry := range remote {
 		lines = append(lines, directory.Row(entry))

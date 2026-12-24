@@ -67,7 +67,7 @@ func runAdapter(ctx context.Context, l layout, auto bool) error {
 			return err
 		}
 		c := NewClient(WebAPI, cfg.AppToken, cfg.BotToken, nil)
-		a := &adapter{worker: w, config: cfg, client: c, online: store.Online, rosterInterval: 5 * time.Second}
+		a := &adapter{worker: w, config: cfg, client: c, online: store.ChannelOnline, rosterInterval: 5 * time.Second}
 		stopMaintenance := core.StartAttachmentMaintenance(run, func(err error) {
 			fmt.Fprintf(w.log, "%s attachment maintenance: %v\n", time.Now().UTC().Format(time.RFC3339), err)
 		})

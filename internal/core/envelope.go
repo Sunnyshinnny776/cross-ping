@@ -83,6 +83,8 @@ func Summary(r Receipt, to Party, toStatus string) string {
 		return "Queued for the Feishu adapter."
 	case to.Remote && r.Status == store.Pending:
 		return "Queued for the Slack adapter."
+	case !to.Remote && r.Status == store.Pending && to.Provider == proc.ProviderChatGPT:
+		return fmt.Sprintf("Put in %s's inbox. The chat must call check_inbox to collect it.", name)
 	case !to.Remote && r.Status == store.Pending && !wakeKnown(to.Provider):
 		return fmt.Sprintf("Put in %s's inbox; it waits there until that session receives it.", name)
 	case !to.Remote && r.Status == store.Delivered && !wakeKnown(to.Provider):

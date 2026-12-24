@@ -11,15 +11,17 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 )
 
 // Canonical provider identifiers.
 const (
-	ProviderClaude = "claude"
-	ProviderCodex  = "codex"
-	ProviderAgy    = "agy"
+	ProviderClaude  = "claude"
+	ProviderCodex   = "codex"
+	ProviderChatGPT = "chatgpt"
+	ProviderAgy     = "agy"
 )
 
 // providers in the order host detection checks them.
@@ -63,6 +65,11 @@ func findHost(start int, parentOf func(int) (int, bool), argsOf func(int) ([]str
 		if !readable {
 			return "", 0, false
 		}
+		// Keep executors out of the Codex hook and PID fallback paths,
+		// including when their desktop origin cannot be verified.
+		if MatchesProvider(ProviderCodex, argv) && executorArgs(argv) != nil {
+			return ProviderChatGPT, pid, true
+		}
 		for _, provider := range providers {
 			if MatchesProvider(provider, argv) {
 				return provider, daemonSupervisor(provider, pid, argv, parentOf, argsOf), true
@@ -75,6 +82,44 @@ func findHost(start int, parentOf func(int) (int, bool), argsOf func(int) ([]str
 		pid = next
 	}
 	return "", 0, false
+}
+
+// The desktop app can pass global options before the Codex subcommand.
+func executorArgs(argv []string) []string {
+	if len(argv) < 2 {
+		return nil
+	}
+	args := argv[1:]
+	for len(args) > 0 {
+		switch args[0] {
+		case "-c", "--config", "--enable", "--disable":
+			if len(args) < 2 {
+				return nil
+			}
+			args = args[2:]
+		case "exec-server":
+			return args
+		default:
+			return nil
+		}
+	}
+	return nil
+}
+
+func chatGPTExecutor(image string, argv []string) bool {
+	const path = "/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+	return (image == "/Applications/Codex.app"+path || image == "/Applications/ChatGPT.app"+path) &&
+		slices.Contains(executorArgs(argv), "--remote")
+}
+
+// ChatGPTExecutor verifies the actual executable independently of argv[0].
+func ChatGPTExecutor(pid int) bool {
+	image, ok := executablePath(pid)
+	if !ok {
+		return false
+	}
+	argv, ok := Arguments(pid)
+	return ok && chatGPTExecutor(image, argv)
 }
 
 // daemonSupervisor returns the supervisor that started a Codex app-server (`codex app-server daemon

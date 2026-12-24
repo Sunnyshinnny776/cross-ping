@@ -27,6 +27,8 @@ Open two new agent sessions, then ask one of them in plain language:
 
 That's it. Codex asks you to trust the new hooks in `/hooks`. No Node.js? [Download the native program](docs/guide.md#installation), about 7 MB, with no other runtime to install.
 
+**Upgrading from 0.1.1 or earlier?** [Upgrade manually once](docs/guide.md#upgrading). Builds that include the updater support `cross-ping update --check` to check the latest stable version without changing files. Run `cross-ping update` to install a native archive update or see instructions for your package manager.
+
 ## ✨ Features
 
 - **Lightweight**: One native program of about 7 MB. No server and no new app. On one machine, no account or network either.
@@ -54,6 +56,8 @@ thing: your agents can reach each other, on any of your machines. All you need i
 | **Claude Code** | ✓ | ✓ | ✓ |
 | **Codex** | ✓ | ✓ | ✓ |
 | **Antigravity** | ✓ | ✓ | Desktop app ✓ · CLI reads at its next prompt |
+
+**Ordinary ChatGPT chats on macOS (experimental)** can use [local text messaging](docs/guide.md#ordinary-chatgpt-chats) when the desktop app exposes the required MCP capabilities. Each chat registers on first use and must explicitly check its inbox. Incoming messages do not wake it.
 
 **macOS · Linux · Windows**, on x64 and ARM64. [Requirements and desktop app notes](docs/guide.md#compatibility)
 
@@ -120,6 +124,7 @@ the Antigravity app runs a small helper that `enable` registers. Turn off waking
 | `cross-ping configure` | Changes waking, the edit pause and which tools skip approval |
 | `cross-ping list` | Lists the sessions you can reach |
 | `cross-ping status` | Shows sessions, recent receipts and storage use |
+| `cross-ping update --check` / `cross-ping update` | Checks for a stable release or updates a native installation |
 | `cross-ping send` | Sends a message from the terminal |
 | `cross-ping slack setup` / `cross-ping feishu setup` | Guides you through configuring this machine |
 | `cross-ping slack` / `cross-ping feishu` | Starts, stops or checks the connection to other machines |

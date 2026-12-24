@@ -166,6 +166,11 @@ func check(r SendRequest) error {
 	if !store.Enabled() {
 		return errors.New("cross-ping is off. Run cross-ping enable first.")
 	}
+	if r.From.Provider == proc.ProviderChatGPT || r.To.Provider == proc.ProviderChatGPT {
+		if r.From.Remote || r.To.Remote || r.ReceivedID != "" || len(r.Attachments) != 0 || r.NotifyWhenIdle {
+			return errors.New("ChatGPT supports local text only, without idle notifications.")
+		}
+	}
 	if len(r.Attachments) > maxFiles {
 		return errors.New("Provide up to eight attachment file paths.")
 	}
